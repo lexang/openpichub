@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeContent from '../../components/HomeContent.astro';
+import { getSiteName } from '../../config/site';
+
+const siteName = getSiteName('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`${siteName} — Free Public Domain & Royalty-Free Stock Photo Search`}
+  description="Search verified public domain, CC0, and royalty-free high-resolution photos across Wikimedia Commons, NASA, open-access world museums, and official stock APIs."
+  canonicalPath="/en/"
+  alternateZhPath="/zh/"
+  alternateEnPath="/en/"
+  currentNav="home"
+>
+  <HomeContent lang="en" />
+</BaseLayout>

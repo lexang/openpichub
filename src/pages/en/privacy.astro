@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG, getSiteName } from '../../config/site';
+
+const siteName = getSiteName('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`Privacy Policy — ${siteName}`}
+  description={`Privacy Policy for ${siteName}, covering search requests, edge caching, and third-party advertising cookies including Google AdSense.`}
+  canonicalPath="/en/privacy/"
+  alternateZhPath="/zh/privacy/"
+  alternateEnPath="/en/privacy/"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>Privacy Policy</h1>
+        <p>Last updated: December 2026</p>
+        <p>
+          Welcome to {siteName}. We respect your privacy and keep data processing minimal. This policy explains what limited technical information is processed when you use our site and how third-party advertising partners may use cookies.
+        </p>
+
+        <h2>1. Information We Process</h2>
+        <ul>
+          <li><strong>No Accounts Required</strong>: You can search and browse without registering or sharing personal contact details.</li>
+          <li><strong>Search Queries &amp; Edge Caching</strong>: Queries are forwarded through Cloudflare edge functions to public third-party image APIs. Anonymized search responses may be cached temporarily to reduce latency; client IP addresses are used solely for short-term abuse rate limiting.</li>
+        </ul>
+
+        <h2>2. Advertising &amp; Cookies (Google AdSense)</h2>
+        <p>
+          To keep {siteName} free for everyone, we may display ads served by third-party networks such as Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.
+        </p>
+        <ul>
+          <li>You may opt out of personalized advertising at any time via <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.</li>
+          <li>You can also disable or clear cookies in your browser preferences without affecting core image search functionality.</li>
+        </ul>
+
+        <h2>3. External Image Providers</h2>
+        <p>
+          Thumbnails, full-resolution media, and outbound links point directly to official third-party libraries (such as Wikimedia Commons, NASA, and museum archives). Accessing those hosts is governed by their respective privacy policies.
+        </p>
+
+        <h2>4. Contact</h2>
+        <p>
+          If you have privacy questions, please contact <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

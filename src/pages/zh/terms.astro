@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG, getSiteName } from '../../config/site';
+
+const siteName = getSiteName('zh');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`服务条款与免责声明 — ${siteName}`}
+  description={`${siteName} 服务条款、知识产权声明与第三方开放图库使用免责说明。`}
+  canonicalPath="/zh/terms/"
+  alternateZhPath="/zh/terms/"
+  alternateEnPath="/en/terms/"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>服务条款与免责声明</h1>
+        <p>最近更新日期：2026 年 12 月</p>
+
+        <h2>1. 服务性质</h2>
+        <p>
+          {siteName} 是一个基于第三方公开 API 构建的免费图片元数据聚合搜索引擎。本站不托管、不拥有、亦不修改任何第三方图片文件，所有图片的版权与原始许可协议均归各自创作者与来源机构所有。
+        </p>
+
+        <h2>2. 版权核实责任</h2>
+        <p>
+          尽管本站尽力依据第三方 API 返回的许可字段进行筛选与标注，但由于上游数据可能存在延迟或作者变更授权的情况，本站不对任何单张图片的最终法律适用性作出绝对担保。在将素材用于正式商业投放、出版物、产品包装或商标注册前，使用者有责任前往原始来源页面核实最新协议，并自行评估肖像权、物权及商标权风险。
+        </p>
+
+        <h2>3. 合理使用与禁止行为</h2>
+        <ul>
+          <li>禁止使用自动化脚本对本站 API 发起高频恶意抓取或拒绝服务攻击。</li>
+          <li>禁止通过本站检索、传播任何违反法律法规、侵犯他人合法权益或违背公序良俗的内容。</li>
+        </ul>
+
+        <h2>4. 权利人通知与移除（DMCA / 版权申诉）</h2>
+        <p>
+          如果你认为本站索引展示的某条链接侵犯了你的合法权益，请将相关 URL 及权属证明发送至：
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>，我们将在核实后尽快处理。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

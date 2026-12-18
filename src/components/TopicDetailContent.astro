@@ -1,0 +1,74 @@
+---
+import SearchWorkspace from './SearchWorkspace.astro';
+import AdSlot from './AdSlot.astro';
+import { TOPICS, type TopicItem } from '../config/topics';
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+  topic: TopicItem;
+}
+
+const { lang, topic } = Astro.props;
+const prefix = `/${lang}`;
+const title = lang === 'zh' ? topic.titleZh : topic.titleEn;
+const summary = lang === 'zh' ? topic.summaryZh : topic.summaryEn;
+const query = lang === 'zh' ? topic.queryZh : topic.queryEn;
+const guide = lang === 'zh' ? topic.guideZh : topic.guideEn;
+const useCases = lang === 'zh' ? topic.useCasesZh : topic.useCasesEn;
+const related = TOPICS.filter((t) => t.slug !== topic.slug).slice(0, 6);
+---
+
+<SearchWorkspace
+  lang={lang}
+  initialQuery={query}
+  initialSources={topic.recommendedSources}
+  autoSearch={true}
+  compactHero={true}
+  heroTitle={title}
+  heroSubtitle={summary}
+/>
+
+<AdSlot slotKey="infeed" lang={lang} />
+
+<section class="section-block">
+  <div class="container">
+    <div class="prose-card" style="max-width:100%;">
+      <h2 style="margin-top:0;">
+        {lang === 'zh' ? `关于「${title}」的使用建议与版权说明` : `Editorial Guide: ${title}`}
+      </h2>
+      {guide.map((para) => <p>{para}</p>)}
+
+      <h3>{lang === 'zh' ? '典型适用场景' : 'Recommended Use Cases'}</h3>
+      <ul>
+        {useCases.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <p style="margin-top:16px;">
+        {lang === 'zh'
+          ? '想要系统了解 CC0、Public Domain、CC-BY 与商业免费图库的使用边界，请查阅我们的 '
+          : 'Need a quick reference on CC0, Public Domain, CC-BY, and commercial photo licenses? Read our '}
+        <a href={`${prefix}/licenses/`}>
+          {lang === 'zh' ? '《免版权商用协议指南》' : 'Royalty-Free License Guide'}
+        </a>
+        {lang === 'zh' ? '。' : '.'}
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="container">
+    <h2 class="section-heading">{lang === 'zh' ? '探索更多免版权专题' : 'Explore Related Collections'}</h2>
+    <div class="topic-grid" style="margin-top:18px;">
+      {related.map((item) => (
+        <a class="topic-card" href={`${prefix}/topics/${item.slug}/`}>
+          <h3>{lang === 'zh' ? item.titleZh : item.titleEn}</h3>
+          <p>{lang === 'zh' ? item.summaryZh : item.summaryEn}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<AdSlot slotKey="footer" lang={lang} />

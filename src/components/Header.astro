@@ -1,0 +1,32 @@
+---
+import { getSiteName, type Lang } from '../config/site';
+import { getText } from '../config/i18n';
+
+interface Props {
+  lang: Lang;
+  currentNav?: 'home' | 'topics' | 'licenses' | 'about';
+  switchHref: string;
+}
+
+const { lang, currentNav, switchHref } = Astro.props;
+const t = getText(lang);
+const siteName = getSiteName(lang);
+const prefix = `/${lang}`;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={`${prefix}/`}>
+      <img src="/favicon.svg" alt={siteName} width="32" height="32" />
+      <span>{siteName}</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main Navigation">
+      <a class:list={['nav-link', { active: currentNav === 'home' }]} href={`${prefix}/`}>{t.nav.home}</a>
+      <a class:list={['nav-link', { active: currentNav === 'topics' }]} href={`${prefix}/topics/`}>{t.nav.topics}</a>
+      <a class:list={['nav-link', { active: currentNav === 'licenses' }]} href={`${prefix}/licenses/`}>{t.nav.licenses}</a>
+      <a class:list={['nav-link', { active: currentNav === 'about' }]} href={`${prefix}/about/`}>{t.nav.about}</a>
+      <a class="lang-switch" href={switchHref}>{t.nav.switchLang}</a>
+    </nav>
+  </div>
+</header>

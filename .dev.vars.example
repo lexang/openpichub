@@ -1,0 +1,15 @@
+# Cloudflare Pages Functions 本地环境变量示例
+# 复制本文件为 .dev.vars（已在 .gitignore 中忽略）后，运行 `pnpm run preview:cf` 即可自动加载。
+# 不配置任何 Key 也能直接使用 7 个免 Key 官方公有领域/CC 图源。
+
+# 可选：Pixabay 官方免费 API Key（https://pixabay.com/api/docs/）
+# PIXABAY_API_KEY=
+
+# 可选：Pexels 官方免费 API Key（https://www.pexels.com/api/）
+# PEXELS_API_KEY=
+
+# 可选：Unsplash 官方免费 Access Key（https://unsplash.com/developers）
+# UNSPLASH_ACCESS_KEY=
+
+# 可选：自定义 User-Agent 标识（建议填写你的正式域名与联系邮箱）
+# UPSTREAM_USER_AGENT=OpenPicHub/1.0 (+https://your-domain.com; contact@your-domain.com)

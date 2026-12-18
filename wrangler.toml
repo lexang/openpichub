@@ -1,0 +1,8 @@
+name = "openpichub"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+# 说明：
+# 1. 上线到 Cloudflare Pages 时，敏感 API Key（PIXABAY_API_KEY / PEXELS_API_KEY / UNSPLASH_ACCESS_KEY）
+#    请直接在 Cloudflare Pages 控制台 -> Settings -> Environment variables 中以 Secret 形式配置，切勿提交到仓库。
+# 2. 本地测试时，可复制 .dev.vars.example 为 .dev.vars 后运行 `pnpm run preview:cf`。

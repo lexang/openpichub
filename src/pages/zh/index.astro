@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeContent from '../../components/HomeContent.astro';
+import { getSiteName } from '../../config/site';
+
+const siteName = getSiteName('zh');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`${siteName} — 免费可商用与公有领域高清图片聚合搜索`}
+  description="一站式聚合搜索全球官方开放 API 免版权图库，涵盖维基共享资源、NASA、顶级艺术博物馆 Open Access、iNaturalist 等，清晰标注 CC0 / 公有领域 / 商用协议。"
+  canonicalPath="/zh/"
+  alternateZhPath="/zh/"
+  alternateEnPath="/en/"
+  currentNav="home"
+>
+  <HomeContent lang="zh" />
+</BaseLayout>

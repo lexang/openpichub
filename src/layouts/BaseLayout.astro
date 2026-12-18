@@ -1,0 +1,116 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_CONFIG, getSiteName, type Lang } from '../config/site';
+import { getText } from '../config/i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  alternateZhPath: string;
+  alternateEnPath: string;
+  currentNav?: 'home' | 'topics' | 'licenses' | 'about';
+  showLangHint?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonicalPath,
+  alternateZhPath,
+  alternateEnPath,
+  currentNav,
+  showLangHint = false,
+} = Astro.props;
+
+const t = getText(lang);
+const siteName = getSiteName(lang);
+const canonicalUrl = `${SITE_CONFIG.siteUrl}${canonicalPath}`;
+const zhUrl = `${SITE_CONFIG.siteUrl}${alternateZhPath}`;
+const enUrl = `${SITE_CONFIG.siteUrl}${alternateEnPath}`;
+const switchHref = lang === 'zh' ? alternateEnPath : alternateZhPath;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  url: SITE_CONFIG.siteUrl,
+  inLanguage: lang === 'zh' ? 'zh-CN' : 'en-US',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE_CONFIG.siteUrl}/${lang}/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    {SITE_CONFIG.adsenseClient && (
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE_CONFIG.adsenseClient}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+  </head>
+  <body>
+    {showLangHint && (
+      <div class="lang-banner" id="lang-auto-hint" hidden>
+        <div class="container lang-banner-inner">
+          <span>Looking for English? Switch to the English version of {SITE_CONFIG.nameEn}.</span>
+          <a href="/en/" class="btn-outline" style="padding:4px 10px;font-size:0.8rem;">Switch to English →</a>
+        </div>
+      </div>
+    )}
+
+    <Header lang={lang} currentNav={currentNav} switchHref={switchHref} />
+
+    <main>
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+
+    {showLangHint && (
+      <script is:inline>
+        (function () {
+          try {
+            var navLang = (navigator.language || '').toLowerCase();
+            if (navLang && !navLang.startsWith('zh')) {
+              var banner = document.getElementById('lang-auto-hint');
+              if (banner) banner.hidden = false;
+            }
+          } catch (e) {}
+        })();
+      </script>
+    )}
+  </body>
+</html>

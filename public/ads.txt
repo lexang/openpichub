@@ -1,0 +1,3 @@
+# Google AdSense ads.txt 模板
+# 正式上线并申请 AdSense 后，请将下方注释取消并替换为你自己的 pub-XXXXXXXXXXXXXXXX 编号：
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

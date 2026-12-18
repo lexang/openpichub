@@ -1,0 +1,73 @@
+---
+import SearchWorkspace from './SearchWorkspace.astro';
+import AdSlot from './AdSlot.astro';
+import { getText } from '../config/i18n';
+import { TOPICS } from '../config/topics';
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getText(lang);
+const prefix = `/${lang}`;
+const featuredTopics = TOPICS.slice(0, 6);
+---
+
+<SearchWorkspace lang={lang} />
+
+<AdSlot slotKey="top" lang={lang} />
+
+<section class="section-block">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+      <div>
+        <h2 class="section-heading">{t.homeSections.topicsTitle}</h2>
+        <p class="section-desc" style="margin-bottom:0;">{t.homeSections.topicsDesc}</p>
+      </div>
+      <a href={`${prefix}/topics/`} style="font-weight:600;font-size:0.92rem;">{t.homeSections.viewAllTopics}</a>
+    </div>
+
+    <div class="topic-grid">
+      {featuredTopics.map((topic) => (
+        <a class="topic-card" href={`${prefix}/topics/${topic.slug}/`}>
+          <h3>{lang === 'zh' ? topic.titleZh : topic.titleEn}</h3>
+          <p>{lang === 'zh' ? topic.summaryZh : topic.summaryEn}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<AdSlot slotKey="infeed" lang={lang} />
+
+<section class="section-block">
+  <div class="container">
+    <h2 class="section-heading">{t.homeSections.whyTitle}</h2>
+    <div class="feature-grid" style="margin-top:20px;">
+      {t.homeSections.whyCards.map((card) => (
+        <div class="feature-card">
+          <h3>{card.title}</h3>
+          <p>{card.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="container">
+    <h2 class="section-heading">{t.homeSections.faqTitle}</h2>
+    <div class="faq-list" style="margin-top:18px;">
+      {t.homeSections.faqs.map((faq, idx) => (
+        <details class="faq-item" open={idx === 0}>
+          <summary>{faq.q}</summary>
+          <p>{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<AdSlot slotKey="footer" lang={lang} />

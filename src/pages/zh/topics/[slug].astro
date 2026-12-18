@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TopicDetailContent from '../../../components/TopicDetailContent.astro';
+import { TOPICS, type TopicItem } from '../../../config/topics';
+import { getSiteName } from '../../../config/site';
+
+export function getStaticPaths() {
+  return TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: TopicItem;
+}
+
+const { topic } = Astro.props;
+const siteName = getSiteName('zh');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`${topic.titleZh} — ${siteName}`}
+  description={topic.summaryZh}
+  canonicalPath={`/zh/topics/${topic.slug}/`}
+  alternateZhPath={`/zh/topics/${topic.slug}/`}
+  alternateEnPath={`/en/topics/${topic.slug}/`}
+  currentNav="topics"
+>
+  <TopicDetailContent lang="zh" topic={topic} />
+</BaseLayout>

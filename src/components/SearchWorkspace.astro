@@ -1,0 +1,621 @@
+---
+import { getText } from '../config/i18n';
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+  initialQuery?: string;
+  initialSources?: string[];
+  autoSearch?: boolean;
+  compactHero?: boolean;
+  heroTitle?: string;
+  heroSubtitle?: string;
+}
+
+const {
+  lang,
+  initialQuery = '',
+  initialSources = [],
+  autoSearch = false,
+  compactHero = false,
+  heroTitle,
+  heroSubtitle,
+} = Astro.props;
+
+const t = getText(lang);
+const clientConfig = {
+  lang,
+  initialQuery,
+  initialSources,
+  autoSearch,
+  i18n: {
+    searching: t.workspace.searching,
+    emptyPrompt: t.workspace.emptyPrompt,
+    noResults: t.workspace.noResults,
+    loadMore: t.workspace.loadMore,
+    loadingMore: t.workspace.loadingMore,
+    cachedTag: t.workspace.cachedTag,
+    translatedTip: t.workspace.translatedTip,
+    selectAll: t.workspace.selectAll,
+    licenseLabels: t.workspace.licenseLabels,
+    modal: t.workspace.modal,
+    keyLockedTag: lang === 'zh' ? '需配 Key' : 'API Key',
+  },
+};
+---
+
+<section class="hero-section" style={compactHero ? 'padding:28px 0 24px;' : undefined}>
+  <div class="container">
+    <div class="hero-badge">{t.hero.badge}</div>
+    <h1 class="hero-title">{heroTitle || t.hero.title}</h1>
+    <p class="hero-subtitle">{heroSubtitle || t.hero.subtitle}</p>
+
+    <form class="search-form" id="openpic-search-form" role="search">
+      <input
+        id="openpic-query-input"
+        class="search-input"
+        type="search"
+        name="q"
+        value={initialQuery}
+        placeholder={t.hero.placeholder}
+        autocomplete="off"
+        maxlength="80"
+      />
+      <button id="openpic-search-btn" class="search-btn" type="submit">{t.hero.searchBtn}</button>
+    </form>
+
+    <div class="search-controls">
+      <label class="checkbox-pill">
+        <input id="openpic-cc0-toggle" type="checkbox" />
+        <span>{t.hero.cc0OnlyLabel}</span>
+      </label>
+    </div>
+
+    <div class="hot-tags">
+      <span>{t.hero.hotLabel}</span>
+      {t.hero.hotKeywords.map((kw) => (
+        <button type="button" class="tag-btn" data-hot-kw={kw}>{kw}</button>
+      ))}
+    </div>
+
+    <div class="sources-panel">
+      <div class="sources-panel-head">
+        <span class="sources-panel-title">{t.workspace.sourcesTitle}</span>
+        <button type="button" class="link-action" id="openpic-select-all">{t.workspace.selectAll}</button>
+      </div>
+      <div class="source-chips" id="openpic-source-chips">
+        <!-- 客户端从 /api/sources 动态加载实时可用图源 -->
+      </div>
+      <p class="key-hint">{t.workspace.keyHint}</p>
+    </div>
+  </div>
+</section>
+
+<section class="workspace-body">
+  <div class="container">
+    <div class="status-bar" id="openpic-status-bar" hidden>
+      <div id="openpic-status-summary"></div>
+      <div class="status-pills" id="openpic-status-pills"></div>
+    </div>
+
+    <div id="openpic-notice" class="notice-box">{t.workspace.emptyPrompt}</div>
+
+    <div id="openpic-grid" class="image-grid" aria-live="polite"></div>
+
+    <div class="load-more-wrap" id="openpic-load-more-wrap" hidden>
+      <button type="button" id="openpic-load-more-btn" class="secondary-btn">{t.workspace.loadMore}</button>
+    </div>
+  </div>
+</section>
+
+<!-- 大图详情与版权归属弹窗 -->
+<div class="modal-backdrop" id="openpic-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-dialog">
+    <div class="modal-preview">
+      <img id="modal-img" alt="" />
+    </div>
+    <div class="modal-info">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <button type="button" class="modal-close" id="modal-close" aria-label={t.workspace.modal.close}>×</button>
+      </div>
+
+      <div class="meta-table">
+        <span class="meta-key">{t.workspace.modal.source}</span>
+        <span class="meta-val" id="modal-source"></span>
+
+        <span class="meta-key">{t.workspace.modal.author}</span>
+        <span class="meta-val" id="modal-author"></span>
+
+        <span class="meta-key">{t.workspace.modal.license}</span>
+        <span class="meta-val">
+          <a id="modal-license-link" target="_blank" rel="noopener noreferrer"></a>
+        </span>
+
+        <span class="meta-key">{t.workspace.modal.dimensions}</span>
+        <span class="meta-val" id="modal-dimensions"></span>
+      </div>
+
+      <div class="attr-box">
+        <strong>{t.workspace.modal.attribution}</strong>
+        <p class="attr-box-text" id="modal-attr-text"></p>
+        <p class="attr-note" id="modal-attr-note"></p>
+      </div>
+
+      <div class="modal-actions">
+        <a id="modal-open-full" class="btn-primary" target="_blank" rel="noopener noreferrer">
+          {t.workspace.modal.openOriginal}
+        </a>
+        <a id="modal-visit-page" class="btn-outline" target="_blank" rel="noopener noreferrer">
+          {t.workspace.modal.visitSource}
+        </a>
+        <button type="button" id="modal-copy-attr" class="btn-outline">
+          {t.workspace.modal.copyAttribution}
+        </button>
+        <button type="button" id="modal-copy-url" class="btn-outline">
+          {t.workspace.modal.copyUrl}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="openpic-config" set:html={JSON.stringify(clientConfig)} />
+
+<script>
+  interface SourceMeta {
+    id: string;
+    nameZh: string;
+    nameEn: string;
+    enabled: boolean;
+    requiresKey: boolean;
+  }
+
+  interface ImageItem {
+    id: string;
+    source: string;
+    sourceNameZh: string;
+    sourceNameEn: string;
+    title: string;
+    description: string;
+    thumbnailUrl: string;
+    previewUrl: string;
+    fullUrl: string;
+    pageUrl: string;
+    width: number | null;
+    height: number | null;
+    author: string;
+    authorUrl: string | null;
+    licenseCategory: 'cc0' | 'public-domain' | 'cc-by' | 'free-commercial';
+    licenseName: string;
+    licenseUrl: string;
+    attributionRequired: boolean;
+    attributionTextZh: string;
+    attributionTextEn: string;
+  }
+
+  interface SearchResponse {
+    query: string;
+    englishQuery: string;
+    translated: boolean;
+    lang: 'zh' | 'en';
+    page: number;
+    cached: boolean;
+    totalReturned: number;
+    items: ImageItem[];
+    sourceStats: Array<{
+      source: string;
+      nameZh: string;
+      nameEn: string;
+      ok: boolean;
+      count: number;
+      durationMs: number;
+      error?: string;
+    }>;
+    blockedReason?: string;
+  }
+
+  const cfgEl = document.getElementById('openpic-config');
+  if (cfgEl) {
+    const cfg = JSON.parse(cfgEl.textContent || '{}');
+    const lang: 'zh' | 'en' = cfg.lang === 'en' ? 'en' : 'zh';
+    const i18n = cfg.i18n;
+
+    const form = document.getElementById('openpic-search-form') as HTMLFormElement;
+    const input = document.getElementById('openpic-query-input') as HTMLInputElement;
+    const searchBtn = document.getElementById('openpic-search-btn') as HTMLButtonElement;
+    const cc0Toggle = document.getElementById('openpic-cc0-toggle') as HTMLInputElement;
+    const sourceChipsEl = document.getElementById('openpic-source-chips') as HTMLDivElement;
+    const selectAllBtn = document.getElementById('openpic-select-all') as HTMLButtonElement;
+    const statusBar = document.getElementById('openpic-status-bar') as HTMLDivElement;
+    const statusSummary = document.getElementById('openpic-status-summary') as HTMLDivElement;
+    const statusPills = document.getElementById('openpic-status-pills') as HTMLDivElement;
+    const noticeBox = document.getElementById('openpic-notice') as HTMLDivElement;
+    const grid = document.getElementById('openpic-grid') as HTMLDivElement;
+    const loadMoreWrap = document.getElementById('openpic-load-more-wrap') as HTMLDivElement;
+    const loadMoreBtn = document.getElementById('openpic-load-more-btn') as HTMLButtonElement;
+
+    const modal = document.getElementById('openpic-modal') as HTMLDivElement;
+    const modalImg = document.getElementById('modal-img') as HTMLImageElement;
+    const modalTitle = document.getElementById('modal-title') as HTMLHeadingElement;
+    const modalSource = document.getElementById('modal-source') as HTMLSpanElement;
+    const modalAuthor = document.getElementById('modal-author') as HTMLSpanElement;
+    const modalLicenseLink = document.getElementById('modal-license-link') as HTMLAnchorElement;
+    const modalDimensions = document.getElementById('modal-dimensions') as HTMLSpanElement;
+    const modalAttrText = document.getElementById('modal-attr-text') as HTMLParagraphElement;
+    const modalAttrNote = document.getElementById('modal-attr-note') as HTMLParagraphElement;
+    const modalOpenFull = document.getElementById('modal-open-full') as HTMLAnchorElement;
+    const modalVisitPage = document.getElementById('modal-visit-page') as HTMLAnchorElement;
+    const modalCopyAttr = document.getElementById('modal-copy-attr') as HTMLButtonElement;
+    const modalCopyUrl = document.getElementById('modal-copy-url') as HTMLButtonElement;
+    const modalClose = document.getElementById('modal-close') as HTMLButtonElement;
+
+    let allSources: SourceMeta[] = [];
+    let selectedSources = new Set<string>();
+    let currentQuery = '';
+    let currentPage = 1;
+    let isLoading = false;
+    let activeItem: ImageItem | null = null;
+    const renderedIds = new Set<string>();
+
+    function renderSourceChips() {
+      sourceChipsEl.replaceChildren();
+      for (const src of allSources) {
+        const label = document.createElement('label');
+        label.className = 'source-chip';
+        if (!src.enabled) {
+          label.classList.add('locked');
+        } else if (selectedSources.has(src.id)) {
+          label.classList.add('selected');
+        }
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.disabled = !src.enabled;
+        cb.checked = src.enabled && selectedSources.has(src.id);
+        cb.addEventListener('change', () => {
+          if (cb.checked) selectedSources.add(src.id);
+          else selectedSources.delete(src.id);
+          label.classList.toggle('selected', cb.checked);
+        });
+
+        const text = document.createElement('span');
+        const displayName = lang === 'zh' ? src.nameZh : src.nameEn;
+        text.textContent = src.enabled ? displayName : `${displayName} (${i18n.keyLockedTag})`;
+
+        label.append(cb, text);
+        sourceChipsEl.appendChild(label);
+      }
+    }
+
+    async function loadSources() {
+      try {
+        const res = await fetch('/api/sources');
+        if (!res.ok) throw new Error('Failed to fetch sources');
+        const data = (await res.json()) as { sources: SourceMeta[] };
+        allSources = data.sources || [];
+      } catch {
+        // 降级：兜底显示 7 个免 Key 源
+        allSources = [
+          { id: 'wikimedia', nameZh: '维基共享资源', nameEn: 'Wikimedia Commons', enabled: true, requiresKey: false },
+          { id: 'nasa', nameZh: 'NASA 太空图库', nameEn: 'NASA Image Library', enabled: true, requiresKey: false },
+          { id: 'cleveland', nameZh: '克利夫兰艺术博物馆', nameEn: 'Cleveland Museum of Art', enabled: true, requiresKey: false },
+          { id: 'vam', nameZh: '英国 V&A 博物馆', nameEn: 'V&A Museum', enabled: true, requiresKey: false },
+          { id: 'wellcome', nameZh: '惠康收藏馆', nameEn: 'Wellcome Collection', enabled: true, requiresKey: false },
+          { id: 'inaturalist', nameZh: 'iNaturalist 自然生态', nameEn: 'iNaturalist', enabled: true, requiresKey: false },
+          { id: 'gbif', nameZh: 'GBIF 生物多样性图库', nameEn: 'GBIF Media', enabled: true, requiresKey: false },
+        ];
+      }
+
+      const enabledIds = allSources.filter((s) => s.enabled).map((s) => s.id);
+      const initialList: string[] = Array.isArray(cfg.initialSources) ? cfg.initialSources : [];
+      const matchedInitial = initialList.filter((id) => enabledIds.includes(id));
+
+      selectedSources = new Set(matchedInitial.length > 0 ? matchedInitial : enabledIds.slice(0, 7));
+      renderSourceChips();
+    }
+
+    function renderSkeletons(count = 8) {
+      grid.replaceChildren();
+      for (let i = 0; i < count; i += 1) {
+        const card = document.createElement('div');
+        card.className = 'skeleton-card';
+        const img = document.createElement('div');
+        img.className = 'skeleton-img';
+        const line1 = document.createElement('div');
+        line1.className = 'skeleton-line';
+        const line2 = document.createElement('div');
+        line2.className = 'skeleton-line';
+        line2.style.width = '55%';
+        card.append(img, line1, line2);
+        grid.appendChild(card);
+      }
+    }
+
+    function openModal(item: ImageItem) {
+      activeItem = item;
+      modalImg.src = item.previewUrl || item.thumbnailUrl;
+      modalImg.alt = item.title;
+      modalImg.onerror = () => {
+        if (modalImg.src !== item.thumbnailUrl) modalImg.src = item.thumbnailUrl;
+      };
+      modalTitle.textContent = item.title;
+      modalSource.textContent = lang === 'zh' ? item.sourceNameZh : item.sourceNameEn;
+      modalAuthor.textContent = item.author;
+      modalLicenseLink.textContent = item.licenseName;
+      modalLicenseLink.href = item.licenseUrl;
+      modalDimensions.textContent =
+        item.width && item.height ? `${item.width} × ${item.height} px` : i18n.modal.unknownSize;
+
+      modalAttrText.textContent = lang === 'zh' ? item.attributionTextZh : item.attributionTextEn;
+      modalAttrNote.textContent = item.attributionRequired ? i18n.modal.attrNeeded : i18n.modal.noAttrNeeded;
+
+      modalOpenFull.href = item.fullUrl || item.previewUrl;
+      modalVisitPage.href = item.pageUrl;
+      modalCopyAttr.textContent = i18n.modal.copyAttribution;
+      modalCopyUrl.textContent = i18n.modal.copyUrl;
+
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    function createImageCard(item: ImageItem): HTMLElement {
+      const article = document.createElement('article');
+      article.className = 'image-card';
+      article.tabIndex = 0;
+      article.setAttribute('role', 'button');
+      article.addEventListener('click', () => openModal(item));
+      article.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModal(item);
+        }
+      });
+
+      const thumbWrap = document.createElement('div');
+      thumbWrap.className = 'card-thumb-wrap';
+
+      const img = document.createElement('img');
+      img.className = 'card-thumb';
+      img.src = item.thumbnailUrl;
+      img.alt = item.title;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => {
+        if (item.previewUrl && img.src !== item.previewUrl) {
+          img.src = item.previewUrl;
+        } else {
+          article.remove();
+        }
+      };
+
+      const badges = document.createElement('div');
+      badges.className = 'card-badges';
+
+      const srcBadge = document.createElement('span');
+      srcBadge.className = 'badge-pill badge-source';
+      srcBadge.textContent = lang === 'zh' ? item.sourceNameZh : item.sourceNameEn;
+
+      const licBadge = document.createElement('span');
+      licBadge.className = `badge-pill badge-license-${item.licenseCategory}`;
+      licBadge.textContent = i18n.licenseLabels[item.licenseCategory] || item.licenseName;
+
+      badges.append(srcBadge, licBadge);
+      thumbWrap.append(img, badges);
+
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+
+      const title = document.createElement('h3');
+      title.className = 'card-title';
+      title.textContent = item.title;
+
+      const author = document.createElement('p');
+      author.className = 'card-author';
+      author.textContent = item.author;
+
+      meta.append(title, author);
+      article.append(thumbWrap, meta);
+      return article;
+    }
+
+    async function runSearch(query: string, page = 1, append = false) {
+      const cleaned = query.trim();
+      if (!cleaned || isLoading) return;
+
+      isLoading = true;
+      currentQuery = cleaned;
+      currentPage = page;
+      searchBtn.disabled = true;
+      loadMoreBtn.disabled = true;
+
+      if (!append) {
+        renderedIds.clear();
+        noticeBox.hidden = false;
+        noticeBox.className = 'notice-box';
+        noticeBox.textContent = i18n.searching;
+        statusBar.hidden = true;
+        loadMoreWrap.hidden = true;
+        renderSkeletons(8);
+
+        // 同步更新 URL 方便分享与刷新复现
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('q', cleaned);
+        window.history.replaceState({}, '', nextUrl.toString());
+      } else {
+        loadMoreBtn.textContent = i18n.loadingMore;
+      }
+
+      const params = new URLSearchParams({
+        q: cleaned,
+        lang,
+        page: String(page),
+        limit: '10',
+        cc0Only: cc0Toggle.checked ? '1' : '0',
+      });
+
+      if (selectedSources.size > 0) {
+        params.set('sources', Array.from(selectedSources).join(','));
+      }
+
+      try {
+        const res = await fetch(`/api/search?${params.toString()}`);
+        const data = (await res.json()) as SearchResponse & { error?: string };
+
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        if (!append) {
+          grid.replaceChildren();
+        }
+
+        if (data.blockedReason) {
+          noticeBox.hidden = false;
+          noticeBox.className = 'notice-box warn';
+          noticeBox.textContent = data.blockedReason;
+          statusBar.hidden = true;
+          loadMoreWrap.hidden = true;
+          return;
+        }
+
+        let newlyAdded = 0;
+        for (const item of data.items || []) {
+          if (renderedIds.has(item.id)) continue;
+          renderedIds.add(item.id);
+          grid.appendChild(createImageCard(item));
+          newlyAdded += 1;
+        }
+
+        // 更新统计条
+        const okCount = (data.sourceStats || []).filter((s) => s.ok).length;
+        const totalSources = (data.sourceStats || []).length;
+        const totalVisible = renderedIds.size;
+
+        statusBar.hidden = false;
+        const summaryParts: string[] = [];
+        summaryParts.push(
+          lang === 'zh'
+            ? `共聚合 ${totalVisible} 张合规素材（${okCount}/${totalSources} 个图源返回成功）`
+            : `Showing ${totalVisible} open-licensed images (${okCount}/${totalSources} sources succeeded)`
+        );
+        if (data.translated && data.englishQuery !== data.query) {
+          summaryParts.push(`${i18n.translatedTip} "${data.englishQuery}"`);
+        }
+        if (data.cached) {
+          summaryParts.push(`· ${i18n.cachedTag}`);
+        }
+        statusSummary.textContent = summaryParts.join(' ');
+
+        statusPills.replaceChildren();
+        for (const st of data.sourceStats || []) {
+          const pill = document.createElement('span');
+          pill.className = `stat-pill ${st.ok ? 'ok' : 'err'}`;
+          const name = lang === 'zh' ? st.nameZh : st.nameEn;
+          pill.textContent = st.ok ? `${name}: ${st.count}` : `${name}: ×`;
+          statusPills.appendChild(pill);
+        }
+
+        if (totalVisible === 0) {
+          noticeBox.hidden = false;
+          noticeBox.className = 'notice-box';
+          noticeBox.textContent = i18n.noResults;
+          loadMoreWrap.hidden = true;
+        } else {
+          noticeBox.hidden = true;
+          loadMoreWrap.hidden = newlyAdded === 0 || page >= 8;
+        }
+      } catch (err) {
+        if (!append) grid.replaceChildren();
+        noticeBox.hidden = false;
+        noticeBox.className = 'notice-box warn';
+        noticeBox.textContent =
+          lang === 'zh'
+            ? `搜索请求失败：${err instanceof Error ? err.message : '网络异常'}，请稍后重试。`
+            : `Search failed: ${err instanceof Error ? err.message : 'Network error'}. Please try again.`;
+      } finally {
+        isLoading = false;
+        searchBtn.disabled = false;
+        loadMoreBtn.disabled = false;
+        loadMoreBtn.textContent = i18n.loadMore;
+      }
+    }
+
+    // 绑定事件
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runSearch(input.value, 1, false);
+    });
+
+    cc0Toggle.addEventListener('change', () => {
+      if (currentQuery) runSearch(currentQuery, 1, false);
+    });
+
+    selectAllBtn.addEventListener('click', () => {
+      selectedSources = new Set(allSources.filter((s) => s.enabled).map((s) => s.id));
+      renderSourceChips();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-hot-kw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kw = btn.dataset.hotKw || '';
+        input.value = kw;
+        runSearch(kw, 1, false);
+      });
+    });
+
+    loadMoreBtn.addEventListener('click', () => {
+      runSearch(currentQuery, currentPage + 1, true);
+    });
+
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+
+    async function copyText(text: string, btn: HTMLButtonElement, defaultLabel: string) {
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = i18n.modal.copied;
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 1600);
+      } catch {
+        // 忽略不支持 clipboard 的旧环境
+      }
+    }
+
+    modalCopyAttr.addEventListener('click', () => {
+      if (!activeItem) return;
+      const txt = lang === 'zh' ? activeItem.attributionTextZh : activeItem.attributionTextEn;
+      copyText(txt, modalCopyAttr, i18n.modal.copyAttribution);
+    });
+
+    modalCopyUrl.addEventListener('click', () => {
+      if (!activeItem) return;
+      copyText(activeItem.fullUrl || activeItem.previewUrl, modalCopyUrl, i18n.modal.copyUrl);
+    });
+
+    // 初始化
+    (async () => {
+      await loadSources();
+      const urlQuery = new URLSearchParams(window.location.search).get('q')?.trim();
+      if (urlQuery) {
+        input.value = urlQuery;
+        runSearch(urlQuery, 1, false);
+      } else if (cfg.autoSearch && cfg.initialQuery) {
+        input.value = cfg.initialQuery;
+        runSearch(cfg.initialQuery, 1, false);
+      }
+    })();
+  }
+</script>

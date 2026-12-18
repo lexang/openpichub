@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG, getSiteName } from '../../config/site';
+
+const siteName = getSiteName('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`About ${siteName} — Open-API Image Meta-Search`}
+  description={`Learn about ${siteName}, our open-API architecture, transparent licensing standards, and contact information.`}
+  canonicalPath="/en/about/"
+  alternateZhPath="/zh/about/"
+  alternateEnPath="/en/about/"
+  currentNav="about"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>About {siteName}</h1>
+        <p>
+          {siteName} is a fast bilingual meta-search engine built to help designers, writers, educators, and indie makers discover verified public domain and open-licensed high-resolution imagery across world-class archives in one clean workspace.
+        </p>
+
+        <h2>Core Principles</h2>
+        <ul>
+          <li><strong>Official Open APIs Only</strong>: Every result comes directly from official institutional or platform APIs with canonical links back to the original page.</li>
+          <li><strong>License Transparency</strong>: Clear CC0, Public Domain, CC BY, and free commercial badges, automatically excluding NC (Non-Commercial) and ND (No-Derivatives) items.</li>
+          <li><strong>Zero Re-hosting &amp; Zero Watermarks</strong>: We index metadata only and connect you directly to original high-resolution media.</li>
+          <li><strong>Bilingual Global Access</strong>: Designed for both English and Chinese creators with smart cross-language keyword enrichment.</li>
+        </ul>
+
+        <h2>Contact &amp; Takedown Requests</h2>
+        <p>
+          Questions, partnership inquiries, or copyright removal notices can be sent to:
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>.
+          We review and act on verified requests within 48 hours.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

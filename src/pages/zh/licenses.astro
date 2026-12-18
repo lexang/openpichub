@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { getSiteName } from '../../config/site';
+
+const siteName = getSiteName('zh');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`免版权与免费商用图片协议完全指南 — ${siteName}`}
+  description="系统梳理 CC0、Public Domain（公有领域）、CC BY 4.0 以及 Pixabay / Pexels / Unsplash 商用授权边界、署名规范与避坑要点。"
+  canonicalPath="/zh/licenses/"
+  alternateZhPath="/zh/licenses/"
+  alternateEnPath="/en/licenses/"
+  currentNav="licenses"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>免版权与免费商用图片协议完全指南</h1>
+        <p>
+          很多创作者在使用“免费图库”时最担心的问题是：到底能不能商用？要不要写作者署名？能不能二次裁剪和改色？本指南把本站涉及的 4 类主流开放授权浓缩为清晰速查表，帮助你合规高效地使用素材。
+        </p>
+
+        <h2>一、4 类常见开放授权速查对比</h2>
+        <div style="overflow-x:auto;">
+          <table class="license-table">
+            <thead>
+              <tr>
+                <th>协议类型</th>
+                <th>可商用</th>
+                <th>可修改/二次创作</th>
+                <th>是否必须署名</th>
+                <th>典型来源</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CC0 1.0</strong></td>
+                <td>可以</td>
+                <td>可以</td>
+                <td>否（自愿）</td>
+                <td>克利夫兰艺术博物馆、Wikimedia 部分作品、iNaturalist CC0</td>
+              </tr>
+              <tr>
+                <td><strong>Public Domain（公有领域）</strong></td>
+                <td>可以</td>
+                <td>可以</td>
+                <td>否（建议注明出处）</td>
+                <td>NASA 太空图库、惠康收藏馆 PDM、V&A 古典馆藏</td>
+              </tr>
+              <tr>
+                <td><strong>CC BY 4.0</strong></td>
+                <td>可以</td>
+                <td>可以</td>
+                <td><strong>是（需注明作者与协议）</strong></td>
+                <td>Wikimedia Commons、iNaturalist、GBIF</td>
+              </tr>
+              <tr>
+                <td><strong>商业图库自有免费协议</strong></td>
+                <td>可以（限非转售图库本身）</td>
+                <td>可以</td>
+                <td>否（Unsplash 建议署名）</td>
+                <td>Pixabay、Pexels、Unsplash（配置官方 Key 后启用）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、CC BY 规范署名写法（可直接套用）</h2>
+        <p>当你使用带有 <code>CC BY</code> 蓝色标签的图片时，只需在文章底部、PPT 角落或网页说明中附上一行规范归属文案即可。本站每张图片详情弹窗都已自动生成可一键复制的归属文案，格式示例：</p>
+        <ul>
+          <li>中文格式：<code>图片来源：作者名 / Wikimedia Commons（CC BY 4.0）</code></li>
+          <li>英文格式：<code>Photo by Author Name via iNaturalist (CC BY 4.0)</code></li>
+        </ul>
+
+        <h2>三、商用前务必避开的 4 个常见雷区</h2>
+        <ol>
+          <li><strong>画面内的第三方权利（肖像权 / 商标权）</strong>：即使照片本身采用 CC0 或免费商用协议，如果画面中出现清晰可辨认的真人正脸、知名品牌 Logo 或现代受版权保护的雕塑/艺术品，仍不可直接用于敏感商业广告或暗示代言。</li>
+          <li><strong>不得将单张原图直接打包转售</strong>：绝大多数免费图库协议禁止将未加实质创意加工的原图重新上架到其他收费图库或壁纸站点售卖。</li>
+          <li><strong>NASA 徽标与官方背书限制</strong>：NASA 公有领域照片可商用，但不得使用 NASA 官方徽标，也不得暗示 NASA 为你的商业产品背书。</li>
+          <li><strong>以原站实时页面为准</strong>：上游图库作者偶尔会更新授权状态；正式用于印刷品或大型商业投放前，请点击图片详情中的“前往原站页面”做最终核对。</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+  <AdSlot slotKey="footer" lang="zh" />
+</BaseLayout>

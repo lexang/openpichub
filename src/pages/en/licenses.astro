@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { getSiteName } from '../../config/site';
+
+const siteName = getSiteName('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`Royalty-Free & Public Domain Image License Guide — ${siteName}`}
+  description="Clear comparison of CC0 1.0, Public Domain, CC BY 4.0, and free commercial stock licenses (Pixabay, Pexels, Unsplash) with ready-to-use attribution templates."
+  canonicalPath="/en/licenses/"
+  alternateZhPath="/zh/licenses/"
+  alternateEnPath="/en/licenses/"
+  currentNav="licenses"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>Royalty-Free & Public Domain Image License Guide</h1>
+        <p>
+          Understanding image licenses saves creators from costly takedowns and copyright claims. Here is a practical breakdown of the four open license categories indexed on {siteName}.
+        </p>
+
+        <h2>1. Quick License Comparison</h2>
+        <div style="overflow-x:auto;">
+          <table class="license-table">
+            <thead>
+              <tr>
+                <th>License</th>
+                <th>Commercial Use</th>
+                <th>Modify / Remix</th>
+                <th>Attribution Required</th>
+                <th>Typical Sources</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CC0 1.0</strong></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>No (optional)</td>
+                <td>Cleveland Museum of Art, Wikimedia CC0, iNaturalist CC0</td>
+              </tr>
+              <tr>
+                <td><strong>Public Domain (PDM)</strong></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>No (recommended)</td>
+                <td>NASA Image Library, Wellcome Collection, V&amp;A</td>
+              </tr>
+              <tr>
+                <td><strong>CC BY 4.0</strong></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td><strong>Yes (credit creator &amp; license)</strong></td>
+                <td>Wikimedia Commons, iNaturalist, GBIF</td>
+              </tr>
+              <tr>
+                <td><strong>Free Commercial Stock</strong></td>
+                <td>Yes (no raw resale)</td>
+                <td>Yes</td>
+                <td>No (appreciated)</td>
+                <td>Pixabay, Pexels, Unsplash (when API key enabled)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>2. Ready-to-Use CC BY Attribution Format</h2>
+        <p>Every image modal on {siteName} generates a one-click credit line. For CC BY items, include a short caption or footnote such as:</p>
+        <ul>
+          <li><code>Photo by Creator Name via Wikimedia Commons (CC BY 4.0)</code></li>
+          <li><code>Image by Observer Name via iNaturalist (CC BY 4.0)</code></li>
+        </ul>
+
+        <h2>3. Four Common Pitfalls to Avoid</h2>
+        <ol>
+          <li><strong>Model &amp; Property Rights</strong>: Even CC0 or royalty-free photos may depict identifiable people, brand logos, or modern artworks that require separate release for commercial ads.</li>
+          <li><strong>No Unmodified Stock Resale</strong>: Never repackage raw photos as competing stock packs or wallpaper bundles for sale.</li>
+          <li><strong>NASA Endorsement Rule</strong>: NASA public domain photos cannot be used to imply official NASA endorsement of any commercial product or service.</li>
+          <li><strong>Verify at Source</strong>: Upstream licenses can occasionally change. Before print runs or ad campaigns, click "Visit Source Page" to confirm current terms.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+  <AdSlot slotKey="footer" lang="en" />
+</BaseLayout>

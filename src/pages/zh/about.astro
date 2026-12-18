@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG, getSiteName } from '../../config/site';
+
+const siteName = getSiteName('zh');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`关于我们 — ${siteName}`}
+  description={`了解 ${siteName} 的项目理念、技术架构与官方开放 API 图源说明。`}
+  canonicalPath="/zh/about/"
+  alternateZhPath="/zh/about/"
+  alternateEnPath="/en/about/"
+  currentNav="about"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>关于 {siteName}</h1>
+        <p>
+          {siteName}（{SITE_CONFIG.nameEn}）是一款面向中文与全球创作者的免版权与公有领域高清图片聚合搜索工具。我们的目标是帮助设计师、自媒体作者、教育工作者和独立开发者，在一个干净高效的界面里快速检索来自世界各地官方开放图库的高质量素材。
+        </p>
+
+        <h2>我们的核心原则</h2>
+        <ul>
+          <li><strong>只接入官方开放 API</strong>：不依赖低质量盗图爬虫，所有检索结果均通过各机构或平台公开接口实时获取，并保留原始出处链接。</li>
+          <li><strong>版权信息透明化</strong>：在卡片与详情页醒目标注 CC0、公有领域、CC BY 与免费商用协议，自动过滤带有非商业（NC）或禁止演绎（ND）限制的结果。</li>
+          <li><strong>不存储、不加水印</strong>：本站仅做元数据检索索引与直达跳转，图片始终由原始平台托管分发。</li>
+          <li><strong>国内与海外兼顾</strong>：提供中英文双语界面与高频中文检索词英文映射，方便不同地区创作者顺畅访问国际开放馆藏。</li>
+        </ul>
+
+        <h2>联系与版权反馈</h2>
+        <p>
+          如果你对某个图源的接入方式有建议，或发现某条索引结果存在版权标注疑问、需要移除索引，请通过邮箱联系我们：
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>。
+          我们通常会在 48 小时内核查并处理。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

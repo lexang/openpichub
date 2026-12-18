@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG, getSiteName } from '../../config/site';
+
+const siteName = getSiteName('zh');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`隐私政策 — ${siteName}`}
+  description={`${siteName} 隐私政策，说明搜索日志、缓存机制以及 Google AdSense 等第三方广告 Cookie 使用规则。`}
+  canonicalPath="/zh/privacy/"
+  alternateZhPath="/zh/privacy/"
+  alternateEnPath="/en/privacy/"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>隐私政策</h1>
+        <p>最近更新日期：2026 年 12 月</p>
+        <p>
+          欢迎使用 {siteName}（以下简称“本站”）。我们高度重视访问者的个人隐私与数据安全。本隐私政策说明当你访问本站时，我们如何处理极少量的技术数据以及第三方广告服务商可能使用的 Cookie。
+        </p>
+
+        <h2>1. 我们收集的信息</h2>
+        <ul>
+          <li><strong>无需注册账号</strong>：本站所有公开检索功能无需注册或登录，我们不会主动收集你的姓名、手机号或支付信息。</li>
+          <li><strong>搜索请求与边缘缓存</strong>：当你提交搜索关键词时，请求会通过 Cloudflare 边缘节点转发至对应的公开图库 API，并以匿名方式缓存热门关键词结果以提升加载速度；IP 地址仅用于短期防滥用限流，不建立个人用户画像。</li>
+        </ul>
+
+        <h2>2. 第三方广告与 Cookie（含 Google AdSense）</h2>
+        <p>
+          本站通过展示合规的第三方广告（如 Google AdSense）来维持免费服务运营。Google 及其他第三方广告供应商可能会使用 Cookie（例如 DART Cookie）根据你过往访问本站或其他网站的记录向你展示更相关的广告。
+        </p>
+        <ul>
+          <li>你可以随时前往 <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google 广告设置</a> 选择停用个性化广告。</li>
+          <li>你也可以在浏览器设置中清除或禁用 Cookie，这不会影响本站核心的图片检索功能。</li>
+        </ul>
+
+        <h2>3. 外部链接与第三方图库</h2>
+        <p>
+          本站展示的图片缩略图与原图链接均指向第三方公开图库或博物馆官网（例如 Wikimedia Commons、NASA、Cleveland Museum of Art 等）。当你点击跳转至第三方网站或加载其图片资源时，适用该第三方自身的隐私政策。
+        </p>
+
+        <h2>4. 联系我们</h2>
+        <p>
+          如对本隐私政策有任何疑问，请联系：<a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

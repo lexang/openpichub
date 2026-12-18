@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG, getSiteName } from '../../config/site';
+
+const siteName = getSiteName('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`Terms of Service & Disclaimer — ${siteName}`}
+  description={`Terms of Service, intellectual property notice, and usage disclaimer for ${siteName}.`}
+  canonicalPath="/en/terms/"
+  alternateZhPath="/zh/terms/"
+  alternateEnPath="/en/terms/"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card">
+        <h1>Terms of Service &amp; Disclaimer</h1>
+        <p>Last updated: December 2026</p>
+
+        <h2>1. Nature of the Service</h2>
+        <p>
+          {siteName} is a free real-time metadata search index over third-party public APIs. We do not host, own, or alter any third-party images; all rights and license terms remain with the respective creators and institutions.
+        </p>
+
+        <h2>2. User Verification Responsibility</h2>
+        <p>
+          While we automatically filter and label licenses based on upstream API metadata, upstream terms may change over time. {siteName} makes no legal warranty regarding the suitability of any individual asset. Before using any image in commercial campaigns, print products, or trademarks, you must verify the current license and any model/property release requirements on the original source page.
+        </p>
+
+        <h2>3. Acceptable Use</h2>
+        <ul>
+          <li>Do not abuse our API endpoints with automated scraping or denial-of-service traffic.</li>
+          <li>Do not use the service to seek or distribute unlawful, infringing, or harmful material.</li>
+        </ul>
+
+        <h2>4. Copyright &amp; DMCA Notices</h2>
+        <p>
+          If you believe any indexed link infringes your copyright, please send the exact URL and supporting details to
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a> for prompt review and removal.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

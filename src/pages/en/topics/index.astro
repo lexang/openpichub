@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import { TOPICS } from '../../../config/topics';
+import { getSiteName } from '../../../config/site';
+
+const siteName = getSiteName('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`Curated Free & Public Domain Photo Collections — ${siteName}`}
+  description="Explore 12 curated public domain and royalty-free image collections: nature landscapes, NASA space & nebulae, museum CC0 paintings, vintage botanical illustrations, wildlife, and architecture."
+  canonicalPath="/en/topics/"
+  alternateZhPath="/zh/topics/"
+  alternateEnPath="/en/topics/"
+  currentNav="topics"
+>
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-badge">12 Curated Open-License Collections</div>
+      <h1 class="hero-title">Public Domain & Royalty-Free Image Collections</h1>
+      <p class="hero-subtitle">
+        Topic-focused collections for designers, writers, educators, and indie developers — preconfigured with high-precision open image archives and practical licensing notes.
+      </p>
+    </div>
+  </section>
+
+  <AdSlot slotKey="top" lang="en" />
+
+  <section class="section-block" style="border-top:none;">
+    <div class="container">
+      <div class="topic-grid">
+        {TOPICS.map((topic) => (
+          <a class="topic-card" href={`/en/topics/${topic.slug}/`}>
+            <h3>{topic.titleEn}</h3>
+            <p>{topic.summaryEn}</p>
+            <span style="font-size:0.82rem;color:var(--primary);font-weight:600;margin-top:auto;">
+              Explore collection →
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <AdSlot slotKey="footer" lang="en" />
+</BaseLayout>

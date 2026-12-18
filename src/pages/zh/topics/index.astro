@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import { TOPICS } from '../../../config/topics';
+import { getSiteName } from '../../../config/site';
+
+const siteName = getSiteName('zh');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`精选免版权高清图片专题合集 — ${siteName}`}
+  description="浏览 12 个热门免版权与公有领域高清图专题：自然风景、NASA 太空星云、世界博物馆 CC0 古典名画、复古植物插画、野生动物与建筑摄影。"
+  canonicalPath="/zh/topics/"
+  alternateZhPath="/zh/topics/"
+  alternateEnPath="/en/topics/"
+  currentNav="topics"
+>
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-badge">12 个精选合规专题</div>
+      <h1 class="hero-title">免版权与公有领域图片专题合集</h1>
+      <p class="hero-subtitle">
+        为自媒体、设计师、前端开发者与内容创作者整理的垂直主题入口，每个专题均预设高命中图源与实用版权建议。
+      </p>
+    </div>
+  </section>
+
+  <AdSlot slotKey="top" lang="zh" />
+
+  <section class="section-block" style="border-top:none;">
+    <div class="container">
+      <div class="topic-grid">
+        {TOPICS.map((topic) => (
+          <a class="topic-card" href={`/zh/topics/${topic.slug}/`}>
+            <h3>{topic.titleZh}</h3>
+            <p>{topic.summaryZh}</p>
+            <span style="font-size:0.82rem;color:var(--primary);font-weight:600;margin-top:auto;">
+              进入专题检索 →
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <AdSlot slotKey="footer" lang="zh" />
+</BaseLayout>

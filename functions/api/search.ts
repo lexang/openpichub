@@ -67,11 +67,11 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     .map((s) => s.trim() as SourceId)
     .filter((s) => enabledMap.has(s));
 
-  // 默认自动启用所有已激活图源（若激活超过 6 个则优先取最均衡的 6 个，避免子请求过多）
+  // 默认启用前 8 个已激活图源（商业摄影图库 Unsplash/Pexels/Pixabay 排在前排优先展示）
   const selectedIds: SourceId[] =
     rawSources.length > 0
-      ? Array.from(new Set(rawSources)).slice(0, 8)
-      : Array.from(enabledMap.keys()).slice(0, 7);
+      ? Array.from(new Set(rawSources)).slice(0, 10)
+      : Array.from(enabledMap.keys()).slice(0, 8);
 
   // 3. 边缘缓存查询（规范化缓存 Key）
   const normalizedCacheUrl = new URL(url.origin + url.pathname);

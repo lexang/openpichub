@@ -10,6 +10,6 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       enabledCount: sources.filter((s) => s.enabled).length,
     },
     200,
-    { 'Cache-Control': 'public, max-age=300, s-maxage=600' }
+    { 'Cache-Control': 'public, max-age=30, s-maxage=60' }
   );
 };

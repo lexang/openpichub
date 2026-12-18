@@ -534,7 +534,7 @@ const clientConfig = {
       const enabledIds = allSources.filter((s) => s.enabled).map((s) => s.id);
       const initialList: string[] = Array.isArray(cfg.initialSources) ? cfg.initialSources : [];
       const matchedInitial = initialList.filter((id) => enabledIds.includes(id));
-      selectedSources = new Set(matchedInitial.length > 0 ? matchedInitial : enabledIds.slice(0, 7));
+      selectedSources = new Set(matchedInitial.length > 0 ? matchedInitial : enabledIds.slice(0, 8));
       renderSourceChips();
     }
 

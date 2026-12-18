@@ -4,7 +4,8 @@
  * - 第二层（3 个）：配置官方免费 API Key 后自动激活，提供主流商业摄影高清素材
  */
 
-import type { Env, ImageItem, LicenseCategory, SourceDescriptor, SourceId } from './types';
+import type { Env, ImageItem, LicenseCategory, OrientationFilter, SourceDescriptor, SourceId } from './types';
+import { matchesOrientation } from './merge';
 
 const DEFAULT_UA =
   'Mozilla/5.0 (compatible; OpenPicHub/1.0; +https://openpichub.pages.dev)';
@@ -189,6 +190,7 @@ export interface AdapterSearchOptions {
   page: number;
   perSource: number;
   cc0Only: boolean;
+  orientation: OrientationFilter;
 }
 
 // 1. Wikimedia Commons
@@ -682,9 +684,15 @@ async function searchPixabay(opts: AdapterSearchOptions, env: Env): Promise<Imag
   if (!env.PIXABAY_API_KEY) return [];
   const langParam = opts.lang === 'zh' ? 'zh' : 'en';
   const query = opts.lang === 'zh' ? opts.rawQuery : opts.englishQuery;
+  const orientParam =
+    opts.orientation === 'landscape'
+      ? '&orientation=horizontal'
+      : opts.orientation === 'portrait'
+        ? '&orientation=vertical'
+        : '';
   const url =
     `https://pixabay.com/api/?key=${encodeURIComponent(env.PIXABAY_API_KEY)}` +
-    `&q=${encodeURIComponent(query)}&lang=${langParam}&image_type=photo&safesearch=true` +
+    `&q=${encodeURIComponent(query)}&lang=${langParam}&image_type=photo&safesearch=true${orientParam}` +
     `&page=${opts.page}&per_page=${Math.max(3, Math.min(opts.perSource, 20))}`;
 
   interface PixabayResp {
@@ -732,8 +740,9 @@ async function searchPexels(opts: AdapterSearchOptions, env: Env): Promise<Image
   if (!env.PEXELS_API_KEY) return [];
   const locale = opts.lang === 'zh' ? 'zh-CN' : 'en-US';
   const query = opts.lang === 'zh' ? opts.rawQuery : opts.englishQuery;
+  const orientParam = opts.orientation !== 'all' ? `&orientation=${opts.orientation}` : '';
   const url =
-    `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&locale=${locale}` +
+    `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&locale=${locale}${orientParam}` +
     `&page=${opts.page}&per_page=${Math.min(opts.perSource, 20)}`;
 
   interface PexelsResp {
@@ -777,8 +786,16 @@ async function searchPexels(opts: AdapterSearchOptions, env: Env): Promise<Image
 // 10. Unsplash Official API（配置 UNSPLASH_ACCESS_KEY 自动启用）
 async function searchUnsplash(opts: AdapterSearchOptions, env: Env): Promise<ImageItem[]> {
   if (!env.UNSPLASH_ACCESS_KEY) return [];
+  const orientParam =
+    opts.orientation === 'landscape'
+      ? '&orientation=landscape'
+      : opts.orientation === 'portrait'
+        ? '&orientation=portrait'
+        : opts.orientation === 'square'
+          ? '&orientation=squarish'
+          : '';
   const url =
-    `https://api.unsplash.com/search/photos?query=${encodeURIComponent(opts.englishQuery)}` +
+    `https://api.unsplash.com/search/photos?query=${encodeURIComponent(opts.englishQuery)}${orientParam}` +
     `&page=${opts.page}&per_page=${Math.min(opts.perSource, 20)}&content_filter=high`;
 
   interface UnsplashResp {
@@ -829,28 +846,41 @@ export async function runSourceAdapter(
   opts: AdapterSearchOptions,
   env: Env
 ): Promise<ImageItem[]> {
+  let results: ImageItem[] = [];
   switch (sourceId) {
     case 'wikimedia':
-      return searchWikimedia(opts, env);
+      results = await searchWikimedia(opts, env);
+      break;
     case 'nasa':
-      return searchNasa(opts, env);
+      results = await searchNasa(opts, env);
+      break;
     case 'cleveland':
-      return searchCleveland(opts, env);
+      results = await searchCleveland(opts, env);
+      break;
     case 'vam':
-      return searchVam(opts, env);
+      results = await searchVam(opts, env);
+      break;
     case 'wellcome':
-      return searchWellcome(opts, env);
+      results = await searchWellcome(opts, env);
+      break;
     case 'inaturalist':
-      return searchINaturalist(opts, env);
+      results = await searchINaturalist(opts, env);
+      break;
     case 'gbif':
-      return searchGbif(opts, env);
+      results = await searchGbif(opts, env);
+      break;
     case 'pixabay':
-      return searchPixabay(opts, env);
+      results = await searchPixabay(opts, env);
+      break;
     case 'pexels':
-      return searchPexels(opts, env);
+      results = await searchPexels(opts, env);
+      break;
     case 'unsplash':
-      return searchUnsplash(opts, env);
+      results = await searchUnsplash(opts, env);
+      break;
     default:
-      return [];
+      results = [];
   }
+  if (opts.orientation === 'all') return results;
+  return results.filter((item) => matchesOrientation(item, opts.orientation));
 }

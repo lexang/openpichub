@@ -7,6 +7,7 @@ export const UI_TEXT = {
     nav: {
       home: '图片搜索',
       topics: '精选专题',
+      sources: '图源目录',
       licenses: '商用协议指南',
       about: '关于我们',
       switchLang: 'English',
@@ -110,6 +111,7 @@ export const UI_TEXT = {
     nav: {
       home: 'Search',
       topics: 'Collections',
+      sources: 'Sources',
       licenses: 'License Guide',
       about: 'About',
       switchLang: '中文',

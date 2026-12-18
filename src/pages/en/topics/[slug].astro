@@ -2,7 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TopicDetailContent from '../../../components/TopicDetailContent.astro';
 import { TOPICS, type TopicItem } from '../../../config/topics';
-import { getSiteName } from '../../../config/site';
+import { SITE_CONFIG, getSiteName } from '../../../config/site';
 
 export function getStaticPaths() {
   return TOPICS.map((topic) => ({
@@ -17,6 +17,15 @@ interface Props {
 
 const { topic } = Astro.props;
 const siteName = getSiteName('en');
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: siteName, item: `${SITE_CONFIG.siteUrl}/en/` },
+    { '@type': 'ListItem', position: 2, name: 'Collections', item: `${SITE_CONFIG.siteUrl}/en/topics/` },
+    { '@type': 'ListItem', position: 3, name: topic.titleEn, item: `${SITE_CONFIG.siteUrl}/en/topics/${topic.slug}/` },
+  ],
+};
 ---
 
 <BaseLayout
@@ -27,6 +36,7 @@ const siteName = getSiteName('en');
   alternateZhPath={`/zh/topics/${topic.slug}/`}
   alternateEnPath={`/en/topics/${topic.slug}/`}
   currentNav="topics"
+  extraJsonLd={breadcrumbSchema}
 >
   <TopicDetailContent lang="en" topic={topic} />
 </BaseLayout>

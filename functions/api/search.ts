@@ -1,27 +1,12 @@
-import type { Env, ImageItem, SearchResponse, SourceId, SourceRunStat } from '../_lib/types';
+import type { Env, ImageItem, OrientationFilter, SearchResponse, SourceId, SourceRunStat } from '../_lib/types';
 import { listSources, runSourceAdapter } from '../_lib/sources';
+import { interleaveAndDedupe } from '../_lib/merge';
 import { prepareQuery } from '../_lib/query-helper';
 import { checkRateLimit, getEdgeCache, jsonResponse, putEdgeCache } from '../_lib/cache';
 
-/**
- * 轮询交错合并多图源结果，避免单个图源霸占前排，同时按 URL 去重
- */
-function interleaveAndDedupe(buckets: ImageItem[][]): ImageItem[] {
-  const merged: ImageItem[] = [];
-  const seenUrls = new Set<string>();
-  const maxLen = Math.max(0, ...buckets.map((b) => b.length));
-
-  for (let i = 0; i < maxLen; i += 1) {
-    for (const list of buckets) {
-      const item = list[i];
-      if (!item) continue;
-      const dedupeKey = item.fullUrl || item.thumbnailUrl;
-      if (seenUrls.has(dedupeKey)) continue;
-      seenUrls.add(dedupeKey);
-      merged.push(item);
-    }
-  }
-  return merged;
+function parseOrientation(val: string | null): OrientationFilter {
+  if (val === 'landscape' || val === 'portrait' || val === 'square') return val;
+  return 'all';
 }
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
@@ -46,6 +31,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   const page = Math.max(1, Math.min(10, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1));
   const perSource = Math.max(4, Math.min(16, Number.parseInt(url.searchParams.get('limit') || '10', 10) || 10));
   const cc0Only = url.searchParams.get('cc0Only') === '1' || url.searchParams.get('cc0Only') === 'true';
+  const orientation = parseOrientation(url.searchParams.get('orientation'));
 
   if (!qParam) {
     return jsonResponse({ error: '缺少搜索关键词 q / Missing query parameter q' }, 400);
@@ -60,6 +46,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       lang,
       page,
       cc0Only,
+      orientation,
       cached: false,
       totalReturned: 0,
       items: [],
@@ -93,6 +80,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   normalizedCacheUrl.searchParams.set('page', String(page));
   normalizedCacheUrl.searchParams.set('limit', String(perSource));
   normalizedCacheUrl.searchParams.set('cc0Only', cc0Only ? '1' : '0');
+  normalizedCacheUrl.searchParams.set('orientation', orientation);
   normalizedCacheUrl.searchParams.set('sources', [...selectedIds].sort().join(','));
 
   const cacheKey = normalizedCacheUrl.toString();
@@ -123,6 +111,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
           page,
           perSource,
           cc0Only,
+          orientation,
         },
         env
       );
@@ -160,6 +149,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     lang,
     page,
     cc0Only,
+    orientation,
     cached: false,
     totalReturned: items.length,
     items,

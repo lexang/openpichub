@@ -16,6 +16,8 @@ export type SourceId =
 
 export type LicenseCategory = 'cc0' | 'public-domain' | 'cc-by' | 'free-commercial';
 
+export type OrientationFilter = 'all' | 'landscape' | 'portrait' | 'square';
+
 export type SourceCategory = 'photography' | 'museum' | 'nature' | 'space' | 'general';
 
 export interface Env {
@@ -79,6 +81,7 @@ export interface SearchResponse {
   lang: 'zh' | 'en';
   page: number;
   cc0Only: boolean;
+  orientation: OrientationFilter;
   cached: boolean;
   totalReturned: number;
   items: ImageItem[];

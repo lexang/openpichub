@@ -2,8 +2,18 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HomeContent from '../../components/HomeContent.astro';
 import { getSiteName } from '../../config/site';
+import { getText } from '../../config/i18n';
 
 const siteName = getSiteName('en');
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: getText('en').homeSections.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 ---
 
 <BaseLayout
@@ -14,6 +24,7 @@ const siteName = getSiteName('en');
   alternateZhPath="/zh/"
   alternateEnPath="/en/"
   currentNav="home"
+  extraJsonLd={faqSchema}
 >
   <HomeContent lang="en" />
 </BaseLayout>

@@ -1,6 +1,6 @@
 ---
 import { getText } from '../config/i18n';
-import type { Lang } from '../config/site';
+import { SITE_CONFIG, type Lang } from '../config/site';
 
 interface Props {
   lang: Lang;
@@ -23,11 +23,21 @@ const {
 } = Astro.props;
 
 const t = getText(lang);
+const orientLabels =
+  lang === 'zh'
+    ? { all: '全部方向', landscape: '横图', portrait: '竖图', square: '方图' }
+    : { all: 'All', landscape: 'Landscape', portrait: 'Portrait', square: 'Square' };
+
 const clientConfig = {
   lang,
   initialQuery,
   initialSources,
   autoSearch,
+  ad: {
+    client: SITE_CONFIG.adsenseClient,
+    infeedSlot: SITE_CONFIG.adSlots.infeed,
+    showPlaceholder: SITE_CONFIG.showAdPlaceholders && !SITE_CONFIG.adsenseClient,
+  },
   i18n: {
     searching: t.workspace.searching,
     emptyPrompt: t.workspace.emptyPrompt,
@@ -40,6 +50,16 @@ const clientConfig = {
     licenseLabels: t.workspace.licenseLabels,
     modal: t.workspace.modal,
     keyLockedTag: lang === 'zh' ? '需配 Key' : 'API Key',
+    save: lang === 'zh' ? '☆ 收藏' : '☆ Save',
+    saved: lang === 'zh' ? '★ 已收藏' : '★ Saved',
+    remove: lang === 'zh' ? '移除' : 'Remove',
+    emptyFav: lang === 'zh' ? '暂无收藏素材。点击图片卡片右下角的「收藏」按钮，可批量整理素材并一键复制归属文案清单。' : 'No saved items yet. Click "Save" on any image card to collect assets and export attribution credits in one click.',
+    copyAllAttr: lang === 'zh' ? '复制全部署名清单' : 'Copy All Credits',
+    copyAllUrls: lang === 'zh' ? '复制全部原图链接' : 'Copy All URLs',
+    clearFav: lang === 'zh' ? '清空' : 'Clear',
+    recentLabel: lang === 'zh' ? '最近搜索：' : 'Recent:',
+    clearRecent: lang === 'zh' ? '清空记录' : 'Clear',
+    infeedPlaceholder: lang === 'zh' ? '搜索结果信息流广告位预览（配置 PUBLIC_ADSENSE_CLIENT 与 PUBLIC_ADSENSE_SLOT_INFEED 后启用）' : 'In-feed Ad Slot Preview (configure PUBLIC_ADSENSE_CLIENT & PUBLIC_ADSENSE_SLOT_INFEED)',
   },
 };
 ---
@@ -69,6 +89,13 @@ const clientConfig = {
         <input id="openpic-cc0-toggle" type="checkbox" />
         <span>{t.hero.cc0OnlyLabel}</span>
       </label>
+
+      <div class="orient-group" id="openpic-orient-group" role="group" aria-label={lang === 'zh' ? '图片方向筛选' : 'Orientation Filter'}>
+        <button type="button" class="orient-btn active" data-orient="all">{orientLabels.all}</button>
+        <button type="button" class="orient-btn" data-orient="landscape">{orientLabels.landscape}</button>
+        <button type="button" class="orient-btn" data-orient="portrait">{orientLabels.portrait}</button>
+        <button type="button" class="orient-btn" data-orient="square">{orientLabels.square}</button>
+      </div>
     </div>
 
     <div class="hot-tags">
@@ -78,14 +105,14 @@ const clientConfig = {
       ))}
     </div>
 
+    <div class="recent-bar" id="openpic-recent-bar" hidden></div>
+
     <div class="sources-panel">
       <div class="sources-panel-head">
         <span class="sources-panel-title">{t.workspace.sourcesTitle}</span>
         <button type="button" class="link-action" id="openpic-select-all">{t.workspace.selectAll}</button>
       </div>
-      <div class="source-chips" id="openpic-source-chips">
-        <!-- 客户端从 /api/sources 动态加载实时可用图源 -->
-      </div>
+      <div class="source-chips" id="openpic-source-chips"></div>
       <p class="key-hint">{t.workspace.keyHint}</p>
     </div>
   </div>
@@ -108,11 +135,41 @@ const clientConfig = {
   </div>
 </section>
 
-<!-- 大图详情与版权归属弹窗 -->
+<!-- 右下角本地灵感收藏夹悬浮按钮 -->
+<button type="button" class="fav-fab" id="openpic-fav-fab" aria-label={lang === 'zh' ? '打开灵感收藏夹' : 'Open Saved Board'}>
+  <span>{lang === 'zh' ? '★ 灵感收藏夹' : '★ Saved Board'}</span>
+  <span class="fav-count-pill" id="openpic-fav-count">0</span>
+</button>
+
+<!-- 灵感收藏夹右侧抽屉 -->
+<div class="drawer-backdrop" id="openpic-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <h2 id="drawer-title">{lang === 'zh' ? '本地灵感收藏夹' : 'Saved Inspiration Board'}</h2>
+      <button type="button" class="modal-close" id="drawer-close" aria-label={t.workspace.modal.close}>×</button>
+    </div>
+    <div class="drawer-body" id="drawer-list"></div>
+    <div class="drawer-footer">
+      <button type="button" id="drawer-copy-attr" class="btn-primary" style="flex:1;">
+        {lang === 'zh' ? '复制全部署名清单' : 'Copy All Credits'}
+      </button>
+      <button type="button" id="drawer-copy-urls" class="btn-outline">
+        {lang === 'zh' ? '复制链接' : 'Copy URLs'}
+      </button>
+      <button type="button" id="drawer-clear" class="btn-outline">
+        {lang === 'zh' ? '清空' : 'Clear'}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 大图详情与版权归属弹窗（支持键盘左右键切换） -->
 <div class="modal-backdrop" id="openpic-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal-dialog">
     <div class="modal-preview">
+      <button type="button" class="modal-nav-btn modal-nav-prev" id="modal-prev" aria-label="Previous">‹</button>
       <img id="modal-img" alt="" />
+      <button type="button" class="modal-nav-btn modal-nav-next" id="modal-next" aria-label="Next">›</button>
     </div>
     <div class="modal-info">
       <div class="modal-head">
@@ -149,6 +206,9 @@ const clientConfig = {
         <a id="modal-visit-page" class="btn-outline" target="_blank" rel="noopener noreferrer">
           {t.workspace.modal.visitSource}
         </a>
+        <button type="button" id="modal-toggle-fav" class="btn-outline">
+          {lang === 'zh' ? '☆ 收藏' : '☆ Save'}
+        </button>
         <button type="button" id="modal-copy-attr" class="btn-outline">
           {t.workspace.modal.copyAttribution}
         </button>
@@ -215,16 +275,22 @@ const clientConfig = {
     blockedReason?: string;
   }
 
+  const FAV_STORAGE_KEY = 'openpichub_saved_items_v1';
+  const RECENT_STORAGE_KEY = 'openpichub_recent_queries_v1';
+
   const cfgEl = document.getElementById('openpic-config');
   if (cfgEl) {
     const cfg = JSON.parse(cfgEl.textContent || '{}');
     const lang: 'zh' | 'en' = cfg.lang === 'en' ? 'en' : 'zh';
     const i18n = cfg.i18n;
+    const adCfg = cfg.ad || {};
 
     const form = document.getElementById('openpic-search-form') as HTMLFormElement;
     const input = document.getElementById('openpic-query-input') as HTMLInputElement;
     const searchBtn = document.getElementById('openpic-search-btn') as HTMLButtonElement;
     const cc0Toggle = document.getElementById('openpic-cc0-toggle') as HTMLInputElement;
+    const orientButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#openpic-orient-group .orient-btn'));
+    const recentBar = document.getElementById('openpic-recent-bar') as HTMLDivElement;
     const sourceChipsEl = document.getElementById('openpic-source-chips') as HTMLDivElement;
     const selectAllBtn = document.getElementById('openpic-select-all') as HTMLButtonElement;
     const statusBar = document.getElementById('openpic-status-bar') as HTMLDivElement;
@@ -246,28 +312,187 @@ const clientConfig = {
     const modalAttrNote = document.getElementById('modal-attr-note') as HTMLParagraphElement;
     const modalOpenFull = document.getElementById('modal-open-full') as HTMLAnchorElement;
     const modalVisitPage = document.getElementById('modal-visit-page') as HTMLAnchorElement;
+    const modalToggleFav = document.getElementById('modal-toggle-fav') as HTMLButtonElement;
     const modalCopyAttr = document.getElementById('modal-copy-attr') as HTMLButtonElement;
     const modalCopyUrl = document.getElementById('modal-copy-url') as HTMLButtonElement;
     const modalClose = document.getElementById('modal-close') as HTMLButtonElement;
+    const modalPrev = document.getElementById('modal-prev') as HTMLButtonElement;
+    const modalNext = document.getElementById('modal-next') as HTMLButtonElement;
+
+    const favFab = document.getElementById('openpic-fav-fab') as HTMLButtonElement;
+    const favCountEl = document.getElementById('openpic-fav-count') as HTMLSpanElement;
+    const drawer = document.getElementById('openpic-drawer') as HTMLDivElement;
+    const drawerClose = document.getElementById('drawer-close') as HTMLButtonElement;
+    const drawerList = document.getElementById('drawer-list') as HTMLDivElement;
+    const drawerCopyAttr = document.getElementById('drawer-copy-attr') as HTMLButtonElement;
+    const drawerCopyUrls = document.getElementById('drawer-copy-urls') as HTMLButtonElement;
+    const drawerClear = document.getElementById('drawer-clear') as HTMLButtonElement;
 
     let allSources: SourceMeta[] = [];
     let selectedSources = new Set<string>();
+    let currentOrientation = 'all';
     let currentQuery = '';
     let currentPage = 1;
     let isLoading = false;
-    let activeItem: ImageItem | null = null;
+    let renderedItems: ImageItem[] = [];
+    let activeIndex = -1;
+    let infeedInserted = false;
     const renderedIds = new Set<string>();
 
+    // ---------- 本地收藏夹 ----------
+    function loadSavedMap(): Map<string, ImageItem> {
+      try {
+        const raw = localStorage.getItem(FAV_STORAGE_KEY);
+        if (!raw) return new Map();
+        const arr = JSON.parse(raw) as ImageItem[];
+        return new Map(arr.map((it) => [it.id, it]));
+      } catch {
+        return new Map();
+      }
+    }
+
+    let savedMap = loadSavedMap();
+
+    function persistSaved() {
+      try {
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(savedMap.values()).slice(0, 60)));
+      } catch {}
+      favCountEl.textContent = String(savedMap.size);
+    }
+
+    function syncAllFavButtons() {
+      document.querySelectorAll<HTMLButtonElement>('[data-fav-id]').forEach((btn) => {
+        const isSaved = savedMap.has(btn.dataset.favId || '');
+        btn.textContent = isSaved ? i18n.saved : i18n.save;
+        btn.classList.toggle('saved', isSaved);
+      });
+      if (activeIndex >= 0 && renderedItems[activeIndex]) {
+        const isSaved = savedMap.has(renderedItems[activeIndex].id);
+        modalToggleFav.textContent = isSaved ? i18n.saved : i18n.save;
+      }
+    }
+
+    function toggleSave(item: ImageItem) {
+      if (savedMap.has(item.id)) savedMap.delete(item.id);
+      else savedMap.set(item.id, item);
+      persistSaved();
+      syncAllFavButtons();
+      if (!drawer.hidden) renderDrawer();
+    }
+
+    function renderDrawer() {
+      drawerList.replaceChildren();
+      const items = Array.from(savedMap.values());
+      if (items.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'notice-box';
+        p.textContent = i18n.emptyFav;
+        drawerList.appendChild(p);
+        return;
+      }
+
+      for (const item of items) {
+        const row = document.createElement('div');
+        row.className = 'fav-row';
+
+        const img = document.createElement('img');
+        img.src = item.thumbnailUrl;
+        img.alt = item.title;
+        img.referrerPolicy = 'no-referrer';
+
+        const mid = document.createElement('div');
+        const title = document.createElement('p');
+        title.className = 'fav-row-title';
+        title.textContent = item.title;
+
+        const sub = document.createElement('p');
+        sub.className = 'fav-row-sub';
+        sub.textContent = `${lang === 'zh' ? item.sourceNameZh : item.sourceNameEn} · ${item.licenseName}`;
+
+        mid.append(title, sub);
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn-outline';
+        rmBtn.style.padding = '5px 9px';
+        rmBtn.style.fontSize = '0.78rem';
+        rmBtn.textContent = i18n.remove;
+        rmBtn.addEventListener('click', () => {
+          savedMap.delete(item.id);
+          persistSaved();
+          syncAllFavButtons();
+          renderDrawer();
+        });
+
+        row.append(img, mid, rmBtn);
+        drawerList.appendChild(row);
+      }
+    }
+
+    // ---------- 本地最近搜索 ----------
+    function loadRecents(): string[] {
+      try {
+        const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+        return raw ? (JSON.parse(raw) as string[]) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function addRecent(kw: string) {
+      const cleaned = kw.trim();
+      if (!cleaned) return;
+      const next = [cleaned, ...loadRecents().filter((x) => x !== cleaned)].slice(0, 8);
+      try {
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      renderRecents();
+    }
+
+    function renderRecents() {
+      const list = loadRecents();
+      if (list.length === 0) {
+        recentBar.hidden = true;
+        return;
+      }
+      recentBar.hidden = false;
+      recentBar.replaceChildren();
+
+      const label = document.createElement('span');
+      label.textContent = i18n.recentLabel;
+      recentBar.appendChild(label);
+
+      for (const kw of list) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tag-btn';
+        btn.textContent = kw;
+        btn.addEventListener('click', () => {
+          input.value = kw;
+          runSearch(kw, 1, false);
+        });
+        recentBar.appendChild(btn);
+      }
+
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.className = 'link-action';
+      clr.textContent = i18n.clearRecent;
+      clr.addEventListener('click', () => {
+        try { localStorage.removeItem(RECENT_STORAGE_KEY); } catch {}
+        renderRecents();
+      });
+      recentBar.appendChild(clr);
+    }
+
+    // ---------- 图源加载与选择 ----------
     function renderSourceChips() {
       sourceChipsEl.replaceChildren();
       for (const src of allSources) {
         const label = document.createElement('label');
         label.className = 'source-chip';
-        if (!src.enabled) {
-          label.classList.add('locked');
-        } else if (selectedSources.has(src.id)) {
-          label.classList.add('selected');
-        }
+        if (!src.enabled) label.classList.add('locked');
+        else if (selectedSources.has(src.id)) label.classList.add('selected');
 
         const cb = document.createElement('input');
         cb.type = 'checkbox';
@@ -295,7 +520,6 @@ const clientConfig = {
         const data = (await res.json()) as { sources: SourceMeta[] };
         allSources = data.sources || [];
       } catch {
-        // 降级：兜底显示 7 个免 Key 源
         allSources = [
           { id: 'wikimedia', nameZh: '维基共享资源', nameEn: 'Wikimedia Commons', enabled: true, requiresKey: false },
           { id: 'nasa', nameZh: 'NASA 太空图库', nameEn: 'NASA Image Library', enabled: true, requiresKey: false },
@@ -310,7 +534,6 @@ const clientConfig = {
       const enabledIds = allSources.filter((s) => s.enabled).map((s) => s.id);
       const initialList: string[] = Array.isArray(cfg.initialSources) ? cfg.initialSources : [];
       const matchedInitial = initialList.filter((id) => enabledIds.includes(id));
-
       selectedSources = new Set(matchedInitial.length > 0 ? matchedInitial : enabledIds.slice(0, 7));
       renderSourceChips();
     }
@@ -332,8 +555,12 @@ const clientConfig = {
       }
     }
 
-    function openModal(item: ImageItem) {
-      activeItem = item;
+    // ---------- 弹窗预览与左右切图 ----------
+    function openModalAt(index: number) {
+      if (index < 0 || index >= renderedItems.length) return;
+      activeIndex = index;
+      const item = renderedItems[index];
+
       modalImg.src = item.previewUrl || item.thumbnailUrl;
       modalImg.alt = item.title;
       modalImg.onerror = () => {
@@ -354,6 +581,10 @@ const clientConfig = {
       modalVisitPage.href = item.pageUrl;
       modalCopyAttr.textContent = i18n.modal.copyAttribution;
       modalCopyUrl.textContent = i18n.modal.copyUrl;
+      modalToggleFav.textContent = savedMap.has(item.id) ? i18n.saved : i18n.save;
+
+      modalPrev.style.visibility = index > 0 ? 'visible' : 'hidden';
+      modalNext.style.visibility = index < renderedItems.length - 1 ? 'visible' : 'hidden';
 
       modal.hidden = false;
       document.body.style.overflow = 'hidden';
@@ -364,16 +595,49 @@ const clientConfig = {
       document.body.style.overflow = '';
     }
 
-    function createImageCard(item: ImageItem): HTMLElement {
+    function maybeInsertInfeedAd() {
+      if (infeedInserted) return;
+      const hasReal = Boolean(adCfg.client && adCfg.infeedSlot);
+      if (!hasReal && !adCfg.showPlaceholder) return;
+
+      infeedInserted = true;
+      const wrap = document.createElement('div');
+      wrap.className = 'grid-ad-span ad-container';
+
+      if (hasReal) {
+        const ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'block';
+        ins.style.width = '100%';
+        ins.setAttribute('data-ad-client', adCfg.client);
+        ins.setAttribute('data-ad-slot', adCfg.infeedSlot);
+        ins.setAttribute('data-ad-format', 'fluid');
+        ins.setAttribute('data-full-width-responsive', 'true');
+        wrap.appendChild(ins);
+        grid.appendChild(wrap);
+        try {
+          ((window as unknown as { adsbygoogle?: unknown[] }).adsbygoogle =
+            (window as unknown as { adsbygoogle?: unknown[] }).adsbygoogle || []).push({});
+        } catch {}
+      } else {
+        const ph = document.createElement('div');
+        ph.className = 'ad-placeholder';
+        ph.textContent = i18n.infeedPlaceholder;
+        wrap.appendChild(ph);
+        grid.appendChild(wrap);
+      }
+    }
+
+    function createImageCard(item: ImageItem, itemIndex: number): HTMLElement {
       const article = document.createElement('article');
       article.className = 'image-card';
       article.tabIndex = 0;
       article.setAttribute('role', 'button');
-      article.addEventListener('click', () => openModal(item));
+      article.addEventListener('click', () => openModalAt(itemIndex));
       article.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openModal(item);
+          openModalAt(itemIndex);
         }
       });
 
@@ -407,7 +671,20 @@ const clientConfig = {
       licBadge.textContent = i18n.licenseLabels[item.licenseCategory] || item.licenseName;
 
       badges.append(srcBadge, licBadge);
-      thumbWrap.append(img, badges);
+
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = 'card-fav-btn';
+      favBtn.dataset.favId = item.id;
+      const isSaved = savedMap.has(item.id);
+      favBtn.textContent = isSaved ? i18n.saved : i18n.save;
+      favBtn.classList.toggle('saved', isSaved);
+      favBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSave(item);
+      });
+
+      thumbWrap.append(img, badges, favBtn);
 
       const meta = document.createElement('div');
       meta.className = 'card-meta';
@@ -437,6 +714,10 @@ const clientConfig = {
 
       if (!append) {
         renderedIds.clear();
+        renderedItems = [];
+        activeIndex = -1;
+        infeedInserted = false;
+        addRecent(cleaned);
         noticeBox.hidden = false;
         noticeBox.className = 'notice-box';
         noticeBox.textContent = i18n.searching;
@@ -444,7 +725,6 @@ const clientConfig = {
         loadMoreWrap.hidden = true;
         renderSkeletons(8);
 
-        // 同步更新 URL 方便分享与刷新复现
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set('q', cleaned);
         window.history.replaceState({}, '', nextUrl.toString());
@@ -458,6 +738,7 @@ const clientConfig = {
         page: String(page),
         limit: '10',
         cc0Only: cc0Toggle.checked ? '1' : '0',
+        orientation: currentOrientation,
       });
 
       if (selectedSources.size > 0) {
@@ -472,9 +753,7 @@ const clientConfig = {
           throw new Error(data.error || `HTTP ${res.status}`);
         }
 
-        if (!append) {
-          grid.replaceChildren();
-        }
+        if (!append) grid.replaceChildren();
 
         if (data.blockedReason) {
           noticeBox.hidden = false;
@@ -489,11 +768,16 @@ const clientConfig = {
         for (const item of data.items || []) {
           if (renderedIds.has(item.id)) continue;
           renderedIds.add(item.id);
-          grid.appendChild(createImageCard(item));
+          const idx = renderedItems.push(item) - 1;
+          grid.appendChild(createImageCard(item, idx));
           newlyAdded += 1;
+
+          // 在第 12 张结果后插入网格内信息流广告位（仅当配置了真实广告或预览模式时出现）
+          if (renderedItems.length === 12) {
+            maybeInsertInfeedAd();
+          }
         }
 
-        // 更新统计条
         const okCount = (data.sourceStats || []).filter((s) => s.ok).length;
         const totalSources = (data.sourceStats || []).length;
         const totalVisible = renderedIds.size;
@@ -547,7 +831,17 @@ const clientConfig = {
       }
     }
 
-    // 绑定事件
+    async function copyText(text: string, btn: HTMLButtonElement, defaultLabel: string) {
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = i18n.modal.copied;
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 1600);
+      } catch {}
+    }
+
+    // ---------- 事件绑定 ----------
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       runSearch(input.value, 1, false);
@@ -555,6 +849,16 @@ const clientConfig = {
 
     cc0Toggle.addEventListener('change', () => {
       if (currentQuery) runSearch(currentQuery, 1, false);
+    });
+
+    orientButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.orient || 'all';
+        if (next === currentOrientation) return;
+        currentOrientation = next;
+        orientButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        if (currentQuery) runSearch(currentQuery, 1, false);
+      });
     });
 
     selectAllBtn.addEventListener('click', () => {
@@ -575,37 +879,74 @@ const clientConfig = {
     });
 
     modalClose.addEventListener('click', closeModal);
+    modalPrev.addEventListener('click', () => openModalAt(activeIndex - 1));
+    modalNext.addEventListener('click', () => openModalAt(activeIndex + 1));
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.hidden) closeModal();
+
+    modalToggleFav.addEventListener('click', () => {
+      if (activeIndex >= 0 && renderedItems[activeIndex]) {
+        toggleSave(renderedItems[activeIndex]);
+      }
     });
 
-    async function copyText(text: string, btn: HTMLButtonElement, defaultLabel: string) {
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = i18n.modal.copied;
-        setTimeout(() => {
-          btn.textContent = defaultLabel;
-        }, 1600);
-      } catch {
-        // 忽略不支持 clipboard 的旧环境
-      }
-    }
-
     modalCopyAttr.addEventListener('click', () => {
-      if (!activeItem) return;
-      const txt = lang === 'zh' ? activeItem.attributionTextZh : activeItem.attributionTextEn;
+      const item = renderedItems[activeIndex];
+      if (!item) return;
+      const txt = lang === 'zh' ? item.attributionTextZh : item.attributionTextEn;
       copyText(txt, modalCopyAttr, i18n.modal.copyAttribution);
     });
 
     modalCopyUrl.addEventListener('click', () => {
-      if (!activeItem) return;
-      copyText(activeItem.fullUrl || activeItem.previewUrl, modalCopyUrl, i18n.modal.copyUrl);
+      const item = renderedItems[activeIndex];
+      if (!item) return;
+      copyText(item.fullUrl || item.previewUrl, modalCopyUrl, i18n.modal.copyUrl);
+    });
+
+    favFab.addEventListener('click', () => {
+      renderDrawer();
+      drawer.hidden = false;
+    });
+    drawerClose.addEventListener('click', () => {
+      drawer.hidden = true;
+    });
+    drawer.addEventListener('click', (e) => {
+      if (e.target === drawer) drawer.hidden = true;
+    });
+
+    drawerCopyAttr.addEventListener('click', () => {
+      const lines = Array.from(savedMap.values()).map((it, idx) =>
+        `${idx + 1}. ${lang === 'zh' ? it.attributionTextZh : it.attributionTextEn} (${it.pageUrl})`
+      );
+      if (lines.length > 0) copyText(lines.join('\n'), drawerCopyAttr, i18n.copyAllAttr);
+    });
+
+    drawerCopyUrls.addEventListener('click', () => {
+      const lines = Array.from(savedMap.values()).map((it) => it.fullUrl || it.previewUrl);
+      if (lines.length > 0) copyText(lines.join('\n'), drawerCopyUrls, i18n.copyAllUrls);
+    });
+
+    drawerClear.addEventListener('click', () => {
+      savedMap.clear();
+      persistSaved();
+      syncAllFavButtons();
+      renderDrawer();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal.hidden) {
+        if (e.key === 'Escape') closeModal();
+        else if (e.key === 'ArrowLeft') openModalAt(activeIndex - 1);
+        else if (e.key === 'ArrowRight') openModalAt(activeIndex + 1);
+      } else if (!drawer.hidden && e.key === 'Escape') {
+        drawer.hidden = true;
+      }
     });
 
     // 初始化
+    persistSaved();
+    renderRecents();
     (async () => {
       await loadSources();
       const urlQuery = new URLSearchParams(window.location.search).get('q')?.trim();

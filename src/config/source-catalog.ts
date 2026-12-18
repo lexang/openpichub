@@ -1,0 +1,161 @@
+/**
+ * 10 个官方开放 API 图源目录说明（供中英双语图源目录静态 SEO 页面使用）
+ */
+
+export interface SourceCatalogItem {
+  id: string;
+  nameZh: string;
+  nameEn: string;
+  tier: 'free-no-key' | 'free-with-key';
+  licenseZh: string;
+  licenseEn: string;
+  strengthZh: string;
+  strengthEn: string;
+  website: string;
+  apiDocs: string;
+  sampleQueryZh: string;
+  sampleQueryEn: string;
+}
+
+export const SOURCE_CATALOG: SourceCatalogItem[] = [
+  {
+    id: 'wikimedia',
+    nameZh: '维基共享资源（Wikimedia Commons）',
+    nameEn: 'Wikimedia Commons',
+    tier: 'free-no-key',
+    licenseZh: 'CC0 / Public Domain / CC BY（自动过滤 NC/ND）',
+    licenseEn: 'CC0 / Public Domain / CC BY (NC/ND excluded)',
+    strengthZh: '全球最全的百科摄影、地标建筑、历史照片与科学图库，原生支持中英文检索。',
+    strengthEn: 'Massive global encyclopedia of landmarks, architecture, historical photos, and science imagery.',
+    website: 'https://commons.wikimedia.org/',
+    apiDocs: 'https://www.mediawiki.org/wiki/API:Main_page',
+    sampleQueryZh: '建筑',
+    sampleQueryEn: 'architecture',
+  },
+  {
+    id: 'nasa',
+    nameZh: 'NASA 官方太空图库',
+    nameEn: 'NASA Image and Video Library',
+    tier: 'free-no-key',
+    licenseZh: 'NASA Public Domain（公有领域，免署名）',
+    licenseEn: 'NASA Public Domain (No credit required)',
+    strengthZh: '深空星云、行星、空间站、宇航员与地球卫星实拍高清原图。',
+    strengthEn: 'High-resolution deep-space nebulae, planets, missions, and orbital Earth photography.',
+    website: 'https://images.nasa.gov/',
+    apiDocs: 'https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf',
+    sampleQueryZh: '星云',
+    sampleQueryEn: 'nebula',
+  },
+  {
+    id: 'cleveland',
+    nameZh: '克利夫兰艺术博物馆（Open Access）',
+    nameEn: 'Cleveland Museum of Art Open Access',
+    tier: 'free-no-key',
+    licenseZh: 'CC0 1.0（免署名可商用）',
+    licenseEn: 'CC0 1.0 Universal (No credit required)',
+    strengthZh: '印刷级高清扫描的世界名画、油画、东方山水与古代雕塑馆藏。',
+    strengthEn: 'Print-grade digitized oil paintings, sculptures, and cultural artifacts under CC0.',
+    website: 'https://www.clevelandart.org/open-access',
+    apiDocs: 'https://openaccess-api.clevelandart.org/',
+    sampleQueryZh: '油画',
+    sampleQueryEn: 'oil painting',
+  },
+  {
+    id: 'vam',
+    nameZh: '英国维多利亚与艾伯特博物馆（V&A）',
+    nameEn: 'Victoria and Albert Museum (V&A)',
+    tier: 'free-no-key',
+    licenseZh: 'V&A 开放馆藏 / 公有领域',
+    licenseEn: 'V&A Open Collection / Public Domain',
+    strengthZh: '平面设计、纺织纹样、服装史、装饰艺术与建筑手稿 IIIF 高清图。',
+    strengthEn: 'World-leading archive of decorative art, textiles, fashion, posters, and design.',
+    website: 'https://collections.vam.ac.uk/',
+    apiDocs: 'https://developers.vam.ac.uk/',
+    sampleQueryZh: '花朵',
+    sampleQueryEn: 'floral pattern',
+  },
+  {
+    id: 'wellcome',
+    nameZh: '惠康收藏馆（Wellcome Collection）',
+    nameEn: 'Wellcome Collection',
+    tier: 'free-no-key',
+    licenseZh: 'Public Domain Mark / CC0 / CC BY',
+    licenseEn: 'Public Domain Mark / CC0 / CC BY',
+    strengthZh: '复古植物图谱、博物学版画、历史手稿与医学艺术插画宝库。',
+    strengthEn: 'Vintage botanical prints, scientific engravings, historical drawings, and archival art.',
+    website: 'https://wellcomecollection.org/',
+    apiDocs: 'https://developers.wellcomecollection.org/',
+    sampleQueryZh: '植物插画',
+    sampleQueryEn: 'botanical illustration',
+  },
+  {
+    id: 'inaturalist',
+    nameZh: 'iNaturalist 自然生态图库',
+    nameEn: 'iNaturalist',
+    tier: 'free-no-key',
+    licenseZh: '严格限定 CC0 / CC BY 4.0',
+    licenseEn: 'Strictly filtered to CC0 / CC BY 4.0',
+    strengthZh: '真实野外动植物微距与生态实拍，物种鉴定清晰，色彩自然不失真。',
+    strengthEn: 'Authentic wildlife, birds, insects, and botanical field photographs with accurate taxonomy.',
+    website: 'https://www.inaturalist.org/',
+    apiDocs: 'https://api.inaturalist.org/v1/docs/',
+    sampleQueryZh: '蝴蝶',
+    sampleQueryEn: 'butterfly',
+  },
+  {
+    id: 'gbif',
+    nameZh: 'GBIF 全球生物多样性图库',
+    nameEn: 'GBIF Media Archive',
+    tier: 'free-no-key',
+    licenseZh: 'CC0 / CC BY 4.0（过滤 NC/ND）',
+    licenseEn: 'CC0 / CC BY 4.0 (NC/ND excluded)',
+    strengthZh: '全球科研机构与博物馆共享的海量生物多样性图像与自然标本摄影。',
+    strengthEn: 'Open biodiversity specimens and wildlife observations aggregated from global institutions.',
+    website: 'https://www.gbif.org/',
+    apiDocs: 'https://techdocs.gbif.org/en/openapi/',
+    sampleQueryZh: '鸟',
+    sampleQueryEn: 'bird',
+  },
+  {
+    id: 'pixabay',
+    nameZh: 'Pixabay 官方商业摄影图库',
+    nameEn: 'Pixabay Official API',
+    tier: 'free-with-key',
+    licenseZh: 'Pixabay License（免费可商用，免署名）',
+    licenseEn: 'Pixabay Content License (Free commercial)',
+    strengthZh: '原生支持中文直搜，覆盖现代商业、极简背景、美食、生活与矢量插画（需配置免费 PIXABAY_API_KEY）。',
+    strengthEn: 'Popular commercial photography, illustrations, and lifestyle stock (requires free PIXABAY_API_KEY).',
+    website: 'https://pixabay.com/',
+    apiDocs: 'https://pixabay.com/api/docs/',
+    sampleQueryZh: '咖啡',
+    sampleQueryEn: 'coffee',
+  },
+  {
+    id: 'pexels',
+    nameZh: 'Pexels 官方商业摄影图库',
+    nameEn: 'Pexels Official API',
+    tier: 'free-with-key',
+    licenseZh: 'Pexels License（免费可商用，免署名）',
+    licenseEn: 'Pexels License (Free commercial)',
+    strengthZh: '高质量人像、办公场景、极简设计与现代生活方式摄影（需配置免费 PEXELS_API_KEY）。',
+    strengthEn: 'Curated modern commercial stock, workspace, and portrait photography (requires free PEXELS_API_KEY).',
+    website: 'https://www.pexels.com/',
+    apiDocs: 'https://www.pexels.com/api/',
+    sampleQueryZh: '办公',
+    sampleQueryEn: 'workspace',
+  },
+  {
+    id: 'unsplash',
+    nameZh: 'Unsplash 官方高审美摄影图库',
+    nameEn: 'Unsplash Official API',
+    tier: 'free-with-key',
+    licenseZh: 'Unsplash License（免费可商用，建议署名）',
+    licenseEn: 'Unsplash License (Free commercial)',
+    strengthZh: '全球顶级编辑级摄影审美，极简建筑、风景与氛围感头图首选（需配置免费 UNSPLASH_ACCESS_KEY）。',
+    strengthEn: 'Editorial-grade global photography for minimalist headers and design mockups (requires UNSPLASH_ACCESS_KEY).',
+    website: 'https://unsplash.com/',
+    apiDocs: 'https://unsplash.com/developers',
+    sampleQueryZh: '极简',
+    sampleQueryEn: 'minimalist',
+  },
+];

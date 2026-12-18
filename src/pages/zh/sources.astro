@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SOURCE_CATALOG } from '../../config/source-catalog';
+import { getSiteName } from '../../config/site';
+
+const siteName = getSiteName('zh');
+const freeNoKey = SOURCE_CATALOG.filter((s) => s.tier === 'free-no-key');
+const freeWithKey = SOURCE_CATALOG.filter((s) => s.tier === 'free-with-key');
+---
+
+<BaseLayout
+  lang="zh"
+  title={`官方开放图源目录（10 大免费合规图库） — ${siteName}`}
+  description="查看本站接入的全部 10 个官方开放 API 图源详情：7 个免 Key 公有领域/博物馆/自然生态图库与 3 个可选官方商业摄影图库，清晰对比授权协议与素材特色。"
+  canonicalPath="/zh/sources/"
+  alternateZhPath="/zh/sources/"
+  alternateEnPath="/en/sources/"
+  currentNav="sources"
+>
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-badge">10 大官方公开 JSON API</div>
+      <h1 class="hero-title">开放图源目录与授权说明</h1>
+      <p class="hero-subtitle">
+        本站不依赖低稳定性第三方爬虫，所有图源均通过官方公开 API 实时检索并保留原始详情链接。下面列出全部 10 个图源的协议边界、内容强项与快速体验入口。
+      </p>
+    </div>
+  </section>
+
+  <AdSlot slotKey="top" lang="zh" />
+
+  <section class="section-block" style="border-top:none;">
+    <div class="container">
+      <h2 class="section-heading">第一层：7 个免 Key 开箱即用开放图库</h2>
+      <p class="section-desc">无需配置任何密钥即可直接并发搜索，覆盖天文太空、世界顶级博物馆 CC0 馆藏与自然生态实拍。</p>
+
+      <div class="topic-grid">
+        {freeNoKey.map((src) => (
+          <div class="feature-card" style="display:flex;flex-direction:column;gap:10px;">
+            <h3 style="margin:0;">{src.nameZh}</h3>
+            <span class="stat-pill ok" style="align-self:flex-start;">{src.licenseZh}</span>
+            <p style="margin:0;flex:1;">{src.strengthZh}</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+              <a href={`/zh/?q=${encodeURIComponent(src.sampleQueryZh)}`} style="font-weight:600;">
+                试搜「{src.sampleQueryZh}」→
+              </a>
+              <a href={src.website} target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);">
+                访问官网
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <h2 class="section-heading">第二层：3 个可选免费官方 Key 商业摄影库</h2>
+      <p class="section-desc">站长在 Cloudflare Pages 环境变量中配置官方免费申请的 API Key 后自动激活，补齐现代商业与人像摄影素材。</p>
+
+      <div class="topic-grid">
+        {freeWithKey.map((src) => (
+          <div class="feature-card" style="display:flex;flex-direction:column;gap:10px;">
+            <h3 style="margin:0;">{src.nameZh}</h3>
+            <span class="stat-pill" style="align-self:flex-start;">{src.licenseZh}</span>
+            <p style="margin:0;flex:1;">{src.strengthZh}</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+              <a href={src.apiDocs} target="_blank" rel="noopener noreferrer" style="font-weight:600;">
+                官方 API 文档 →
+              </a>
+              <a href={src.website} target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);">
+                访问官网
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <AdSlot slotKey="footer" lang="zh" />
+</BaseLayout>

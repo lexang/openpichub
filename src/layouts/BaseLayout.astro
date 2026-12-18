@@ -12,8 +12,9 @@ interface Props {
   canonicalPath: string;
   alternateZhPath: string;
   alternateEnPath: string;
-  currentNav?: 'home' | 'topics' | 'licenses' | 'about';
+  currentNav?: 'home' | 'topics' | 'sources' | 'licenses' | 'about';
   showLangHint?: boolean;
+  extraJsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
@@ -25,6 +26,7 @@ const {
   alternateEnPath,
   currentNav,
   showLangHint = false,
+  extraJsonLd,
 } = Astro.props;
 
 const t = getText(lang);
@@ -46,6 +48,8 @@ const jsonLd = {
     'query-input': 'required name=search_term_string',
   },
 };
+
+const extraSchemas = extraJsonLd ? (Array.isArray(extraJsonLd) ? extraJsonLd : [extraJsonLd]) : [];
 ---
 
 <!doctype html>
@@ -72,6 +76,9 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {extraSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
 
     {SITE_CONFIG.adsenseClient && (
       <script

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteName } from '../config/site';
+import { TOPICS } from '../config/topics';
+
+const siteName = getSiteName('zh');
+const quickTopics = TOPICS.slice(0, 6);
+---
+
+<BaseLayout
+  lang="zh"
+  title={`页面未找到 (404) — ${siteName}`}
+  description="抱歉，你访问的页面不存在或已移动。返回首页继续搜索全球免版权与公有领域高清图库。"
+  canonicalPath="/404/"
+  alternateZhPath="/zh/"
+  alternateEnPath="/en/"
+>
+  <section class="prose-page">
+    <div class="container">
+      <article class="prose-card" style="max-width:760px;margin:0 auto;text-align:center;">
+        <div class="hero-badge" style="margin-bottom:12px;">404 · Page Not Found</div>
+        <h1>未找到你访问的页面 / Page Not Found</h1>
+        <p>
+          该链接可能已失效或输入有误。你可以直接返回首页重新检索免费可商用与公有领域高清素材，或从下方热门专题进入。
+        </p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 28px;">
+          <a href="/zh/" class="btn-primary">返回中文首页</a>
+          <a href="/en/" class="btn-outline">Go to English Home</a>
+          <a href="/zh/topics/" class="btn-outline">浏览全部专题</a>
+        </div>
+
+        <div class="topic-grid" style="text-align:left;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
+          {quickTopics.map((topic) => (
+            <a class="topic-card" href={`/zh/topics/${topic.slug}/`}>
+              <h3>{topic.titleZh}</h3>
+              <p>{topic.summaryZh}</p>
+            </a>
+          ))}
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

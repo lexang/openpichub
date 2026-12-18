@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SOURCE_CATALOG } from '../../config/source-catalog';
+import { getSiteName } from '../../config/site';
+
+const siteName = getSiteName('en');
+const freeNoKey = SOURCE_CATALOG.filter((s) => s.tier === 'free-no-key');
+const freeWithKey = SOURCE_CATALOG.filter((s) => s.tier === 'free-with-key');
+---
+
+<BaseLayout
+  lang="en"
+  title={`Open Image Sources Directory (10 Official APIs) — ${siteName}`}
+  description="Explore all 10 official open-licensed image APIs integrated in OpenPicHub: 7 zero-key public domain & museum archives plus 3 optional commercial stock APIs."
+  canonicalPath="/en/sources/"
+  alternateZhPath="/zh/sources/"
+  alternateEnPath="/en/sources/"
+  currentNav="sources"
+>
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-badge">10 Official Open JSON APIs</div>
+      <h1 class="hero-title">Open Image Sources &amp; API Directory</h1>
+      <p class="hero-subtitle">
+        Every asset indexed on {siteName} comes directly from transparent official APIs with clear attribution metadata and canonical source links.
+      </p>
+    </div>
+  </section>
+
+  <AdSlot slotKey="top" lang="en" />
+
+  <section class="section-block" style="border-top:none;">
+    <div class="container">
+      <h2 class="section-heading">Tier 1: 7 Zero-Key Open Archives (Active Out of the Box)</h2>
+      <p class="section-desc">Immediately searchable with zero configuration — covering astronomy, open-access museums, and real-world biodiversity.</p>
+
+      <div class="topic-grid">
+        {freeNoKey.map((src) => (
+          <div class="feature-card" style="display:flex;flex-direction:column;gap:10px;">
+            <h3 style="margin:0;">{src.nameEn}</h3>
+            <span class="stat-pill ok" style="align-self:flex-start;">{src.licenseEn}</span>
+            <p style="margin:0;flex:1;">{src.strengthEn}</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+              <a href={`/en/?q=${encodeURIComponent(src.sampleQueryEn)}`} style="font-weight:600;">
+                Try "{src.sampleQueryEn}" →
+              </a>
+              <a href={src.website} target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);">
+                Website
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <h2 class="section-heading">Tier 2: 3 Optional Commercial Stock APIs</h2>
+      <p class="section-desc">Activate automatically once free official developer API keys are added in Cloudflare Pages environment variables.</p>
+
+      <div class="topic-grid">
+        {freeWithKey.map((src) => (
+          <div class="feature-card" style="display:flex;flex-direction:column;gap:10px;">
+            <h3 style="margin:0;">{src.nameEn}</h3>
+            <span class="stat-pill" style="align-self:flex-start;">{src.licenseEn}</span>
+            <p style="margin:0;flex:1;">{src.strengthEn}</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+              <a href={src.apiDocs} target="_blank" rel="noopener noreferrer" style="font-weight:600;">
+                API Docs →
+              </a>
+              <a href={src.website} target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);">
+                Website
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <AdSlot slotKey="footer" lang="en" />
+</BaseLayout>
